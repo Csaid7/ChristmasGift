@@ -6,7 +6,18 @@ export const COLORS = ['black', 'white', 'cream', 'brown', 'green', 'pink', 'red
 export const PATTERNS = ['solid', 'striped', 'plaid', 'argyle', 'floral'] as const;
 export const STYLES = ['casual', 'preppy', 'classic', 'romantic', 'party'] as const;
 
+/** The garments we know, by category. Analyzer answers may use only these. */
+export const TYPES = {
+  top: ['tee', 'blouse', 'cardigan', 'sweater', 'sweater vest', 'tank'],
+  bottom: ['mini skirt', 'midi skirt', 'jeans', 'trousers', 'shorts'],
+  dress: ['slip dress', 'sundress', 'party dress', 'shirt dress'],
+  shoes: ['mary janes', 'sneakers', 'boots', 'heels', 'loafers', 'flats'],
+  outerwear: ['blazer', 'coat', 'jacket'],
+  accessory: ['shoulder bag', 'beret', 'necklace', 'headband', 'scarf', 'belt'],
+} as const satisfies Record<(typeof CATEGORIES)[number], readonly string[]>;
+
 export type Category = (typeof CATEGORIES)[number];
+export type ClothingType = (typeof TYPES)[Category][number];
 export type ClothingColor = (typeof COLORS)[number];
 export type Pattern = (typeof PATTERNS)[number];
 export type Style = (typeof STYLES)[number];
@@ -18,7 +29,7 @@ export type ClothingItem = {
   name: string;
   category: Category;
   /** The specific garment, such as "mini skirt". */
-  type: string;
+  type: ClothingType;
   color: ClothingColor;
   pattern: Pattern;
   style: Style;

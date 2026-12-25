@@ -7,7 +7,7 @@ Work top to bottom. Each milestone gets one plan in `docs/superpowers/plans/`, a
 - [x] Environment-file rules and `.env.example`
 - [x] Linting, type checking, tests and a CI workflow
 - [x] Single-page web output
-- [ ] Foundation pull request open, CI passing, merged
+- [x] Foundation pull request open, CI passing, merged
 
 ## 2. Giftable preview (no accounts needed)
 - [x] Theme: colors, fonts, spacing; light mode only
@@ -27,12 +27,14 @@ Work top to bottom. Each milestone gets one plan in `docs/superpowers/plans/`, a
 - [x] Independent review, with findings fixed
 
 ## 4. Demo inspiration matching
-- [ ] Bundled sample inspiration images (original art)
-- [ ] `InspirationAnalyzer` interface with the mock
-- [ ] Attribute validation and matching logic (test first)
-- [ ] Results, including missing pieces
-- [ ] Send matches to Build
-- [ ] The app says plainly that the analysis is simulated
+- [x] Bundled sample inspiration images (original art)
+- [x] `InspirationAnalyzer` interface with the mock
+- [x] Attribute validation and matching logic (test first)
+- [x] Results, including missing pieces
+- [x] Send matches to Build
+- [x] The app says plainly that the analysis is simulated
+- [x] Check at 360, 375, 390, 430 and 1280px, with a keyboard and with enlarged text
+- [ ] Independent review, with findings fixed
 
 ## Initial Christmas release: installable iPhone web app
 Starts after milestone 4. Deployment needs approval. See "Delivery" in ARCHITECTURE.md.

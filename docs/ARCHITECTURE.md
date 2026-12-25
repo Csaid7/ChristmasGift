@@ -88,7 +88,7 @@ interface InspirationAnalyzer {
 - **Mock:** a fixed response for each bundled sample inspiration image, for development, tests and demo mode. No network, key or cost. It is never used on an uploaded photo or in My closet, because its answers would be made up.
 - **Remote:** calls our Edge Function. Provider-specific code (Gemini or another) stays inside that function and returns the same `ClothingAttributes`.
 
-AI output is untrusted input. We validate it against our own list of categories, types, colors, patterns and styles before use. Inspiration images are analyzed and not stored.
+AI output is untrusted input. Screens call `analyzeInspiration`, which runs any analyzer and validates the answer against our own lists of categories, types, colors, patterns and styles. An attribute the analyzer cannot tell is `null`. Any other value outside the lists rejects the whole answer, and the app offers a retry. Inspiration images are analyzed and not stored.
 
 **Privacy gate:** the remote analyzer stays off until we have verified the provider's terms and pricing and the owner has approved it. Gemini's unpaid tier is ruled out for personal photos: its terms allow product-improvement use and human review.
 
@@ -100,6 +100,8 @@ A pure function takes attributes and a closet, and returns results. It knows not
 2. Score: type 40, color 30, pattern 15, style 15 (total 100). An exact match earns full points; a different or unknown value earns zero.
 3. 75 or more is a strong match; 50 to 74 is an alternative; if nothing reaches 50, the piece is missing.
 4. Break ties by item ID, so results are repeatable.
+
+The flow is: picture → analyzer → validated attributes → matcher → results → Build. The best strong match for each piece starts selected; alternatives are the user's choice. The selection follows the same slot rules as any outfit, and Build receives it through the `start` action.
 
 ## Delivery
 

@@ -86,6 +86,21 @@ it('keeps the outfit in progress when a different one is deleted', () => {
   expect(run(building, { type: 'delete', id: coffee.id }).draft).toEqual(building.draft);
 });
 
+describe('starting from matched items', () => {
+  it('begins a new outfit and leaves the saved one alone, even while it is being edited', () => {
+    const state = run(withCoffee, { type: 'open', id: coffee.id }, { type: 'start', items: [dress] });
+    expect(state.draft).toMatchObject({ name: '', slots: { dress: dress.id } });
+    expect(isEditing(state)).toBe(false);
+    expect(state.saved).toEqual([coffee]);
+    expect(hasUnsavedChanges(state)).toBe(true);
+  });
+
+  it('still follows the slot rules', () => {
+    const state = run(INITIAL_OUTFITS, { type: 'start', items: [tee, dress] });
+    expect(state.draft.slots).toStrictEqual({ dress: dress.id });
+  });
+});
+
 it('ignores a request to open an outfit that does not exist', () => {
   expect(run(withCoffee, { type: 'open', id: 'missing' })).toBe(withCoffee);
 });
