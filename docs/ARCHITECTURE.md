@@ -47,8 +47,10 @@ The closet has two sources: bundled samples, or the signed-in user's database ro
 | `outfits` | id, user_id, name, created_at |
 | `outfit_items` | outfit_id, clothing_item_id, user_id, slot |
 
-- `outfit_items` allows one item per slot in each outfit.
-- Deleting an outfit or clothing item deletes its `outfit_items` rows. The outfit then shows an empty slot.
+- The six categories are `top`, `bottom`, `dress`, `shoes`, `outerwear` and `accessory`. They are also the six outfit slots.
+- `outfit_items` allows one item per slot in each outfit, and the slot must equal the item's category. The database enforces both.
+- A dress cannot be combined with a top or bottom. The outfit builder's logic enforces this, with tests.
+- Deleting an outfit or clothing item deletes its `outfit_items` rows. The outfit stays visible with an empty slot, even if it was the only item.
 
 ## Security rules
 
@@ -58,6 +60,7 @@ The closet has two sources: bundled samples, or the signed-in user's database ro
 4. Only the Supabase URL and publishable key reach the app. Secret and AI keys exist only as Edge Function secrets.
 5. The Edge Function verifies the user, limits image size and type, and validates the AI response.
 6. Hiding a screen behind sign-in is navigation, not protection. Rules 1 to 3 are the protection.
+7. Deleting a database row does not delete its photo. Deleting an item or replacing its photo must also remove the old file through the Storage API, and report a failure so it can be retried.
 
 A signed URL works for anyone who has it until it expires. The Supabase project owner can also see stored photos, and she should know that.
 
@@ -71,7 +74,7 @@ interface InspirationAnalyzer {
 }
 ```
 
-- **Mock:** fixed responses for development, tests and demo mode. No network, key or cost.
+- **Mock:** a fixed response for each bundled sample inspiration image, for development, tests and demo mode. No network, key or cost. It is never used on an uploaded photo or in My closet, because its answers would be made up.
 - **Remote:** calls our Edge Function. Provider-specific code (Gemini or another) stays inside that function and returns the same `ClothingAttributes`.
 
 AI output is untrusted input. We validate it against our own list of categories, types, colors, patterns and styles before use. Inspiration images are analyzed and not stored.
@@ -83,7 +86,7 @@ AI output is untrusted input. We validate it against our own list of categories,
 A pure function takes attributes and a closet, and returns results. It knows nothing about AI, Supabase or React, so it is easy to test and explain.
 
 1. The category must match exactly.
-2. Score: type 40, color 30, pattern 15, style 15 (total 100).
+2. Score: type 40, color 30, pattern 15, style 15 (total 100). An exact match earns full points; a different or unknown value earns zero.
 3. 75 or more is a strong match; 50 to 74 is an alternative; if nothing reaches 50, the piece is missing.
 4. Break ties by item ID, so results are repeatable.
 

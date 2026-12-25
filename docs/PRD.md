@@ -26,10 +26,11 @@ The two modes never mix. A demo result is worded as a sample ("From the sample c
 - Browse a three-column photo grid with horizontally scrolling categories and filters.
 - The add button is always reachable and has an accessible label.
 - Items survive a reload and appear on another signed-in device.
-- Deleting an item used in a saved outfit warns first; the outfit keeps an empty slot.
+- Deleting an item used in a saved outfit warns first; the outfit stays, with an empty slot.
+- Deleting an item or replacing its photo also deletes the old photo file.
 
 ### Match
-- Upload an inspiration image and see its extracted attributes.
+- In My closet, upload an inspiration image and see its extracted attributes. In demo mode, choose one of the bundled sample inspiration images instead.
 - See strong matches, alternatives and missing pieces.
 - In My closet, every result is an item owned by the signed-in user. In demo mode, every result is a sample.
 - The same attributes and closet always give the same result.
@@ -43,7 +44,7 @@ The two modes never mix. A demo result is worded as a sample ("From the sample c
 
 ### Saved
 - Name, save, view, reopen and delete outfits.
-- An outfit needs a name and at least one item.
+- Saving an outfit requires a name and at least one item.
 - In My closet, outfits survive a reload and sync between devices. Demo outfits last only for the session.
 
 ### Privacy

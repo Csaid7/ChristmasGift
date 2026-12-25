@@ -52,6 +52,6 @@ Before feature work, read `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md
 - AI only extracts attributes, behind the `InspirationAnalyzer` interface. Matching is deterministic and returns only items from the closet it was given.
 - Do not send personal photos to an AI provider until the privacy gate in `docs/ARCHITECTURE.md` is cleared.
 - Never put secrets in client code or `EXPO_PUBLIC_` variables. Every table needs row-level security and an ownership test.
-- Use the installed Superpowers skills instead of creating custom ones. Write one plan per milestone.
+- Use the installed Superpowers skills instead of creating custom ones. Write one plan per milestone, and get an independent review before marking it complete.
 - Ask the owner before deploying, provisioning services, enabling paid APIs or adding dependencies.
 - The owner is learning: explain significant decisions and trade-offs in plain language.

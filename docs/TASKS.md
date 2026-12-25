@@ -26,7 +26,7 @@ Work top to bottom. Each milestone gets one plan in `docs/superpowers/plans/`, a
 
 ## 4. Demo Match
 - [ ] Attribute validation and matching logic (test first)
-- [ ] `InspirationAnalyzer` interface with the mock
+- [ ] `InspirationAnalyzer` interface with the mock and sample inspiration images
 - [ ] Match screen, and transfer to Build
 
 ## 5. Private closet
@@ -35,13 +35,15 @@ Needs approval to create a Supabase project.
 - [ ] Two-account tests proving one user cannot reach another's data
 - [ ] Sign-in, with public sign-up off
 - [ ] Add, edit and delete clothing, with photos resized before upload
-- [ ] Build, Saved and Match work with owned items
+- [ ] Deleting or replacing a photo removes the old file (tested)
+- [ ] Build and Saved work with owned items
 
 ## 6. Real AI analysis
 Needs approval of the provider and its cost.
 - [ ] Verify privacy terms, pricing and image support; record the findings
 - [ ] Edge Function with user check, input limits and response validation
 - [ ] Remote analyzer; keep the mock for tests and demo mode
+- [ ] Match works with uploaded inspiration and owned items
 
 ## 7. Release
 - [ ] Phone, accessibility and privacy checks
