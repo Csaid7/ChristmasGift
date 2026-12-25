@@ -4,13 +4,19 @@ A private, Clueless-inspired digital wardrobe, made as a Christmas gift for one 
 
 **Success:** she opens it on her phone, it feels made for her, and it helps her get dressed.
 
+## Delivery
+
+She uses an iPhone. The first release is a web app she installs from Safari and opens from her home screen. It must not need Expo Go, TestFlight or the App Store. The code stays compatible with native Expo builds for a possible iOS release later.
+
+It ships after demo matching (milestone 4), so the gift opens with a working closet, matcher, builder and lookbook. Do not claim offline use or native iOS features unless they are built and verified.
+
 ## Modes
 
 | | Demo mode | My closet |
 |---|---|---|
 | Clothing | Bundled sample items | Items owned by the signed-in user |
 | Sign-in | Not needed | Required |
-| Labeling | A visible "Demo" label on every screen and "Sample" on every item | None |
+| Labeling | A visible "Demo" label on every tab and "Sample" on every item | None |
 | Match, Build, Saved | Work, using samples only | Work, using owned items only |
 
 The two modes never mix. A demo result is worded as a sample ("From the sample closet"), never as something she owns. Samples are never written to her account.
@@ -40,12 +46,14 @@ The two modes never mix. A demo result is worded as a sample ("From the sample c
 ### Build
 - Slots: top, bottom, dress, shoes, outerwear, accessory.
 - Each slot can be filled, replaced or cleared.
-- Choosing a dress clears top and bottom; choosing a top or bottom clears the dress.
+- Choosing a dress clears top and bottom; choosing a top or bottom clears the dress. The app says so before the choice.
+- The whole outfit can be cleared.
 
 ### Saved
-- Name, save, view, reopen and delete outfits.
-- Saving an outfit requires a name and at least one item.
-- In My closet, outfits survive a reload and sync between devices. Demo outfits last only for the session.
+- Name, save, view, reopen, edit and delete outfits.
+- Deleting asks for confirmation. Reopening an outfit, or leaving an edit, asks first if unsaved work would be lost.
+- Saving an outfit requires a name (up to 40 characters) and at least one item.
+- In My closet, outfits survive a reload and sync between devices. Demo outfits last only until the app is closed or refreshed, and the app says so.
 
 ### Privacy
 - Public sign-up is off. The account is created by the project owner.

@@ -7,27 +7,40 @@ Work top to bottom. Each milestone gets one plan in `docs/superpowers/plans/`, a
 - [x] Environment-file rules and `.env.example`
 - [x] Linting, type checking, tests and a CI workflow
 - [x] Single-page web output
-- [ ] First CI run passes on GitHub
+- [ ] Foundation pull request open, CI passing, merged
 
 ## 2. Giftable preview (no accounts needed)
-- [ ] Theme: colors, fonts, spacing; light mode only
-- [ ] Welcome screen
-- [ ] Four tabs: Closet, Match, Build, Saved
-- [ ] Clothing types and sample closet, labeled "Demo" and "Sample"
-- [ ] Closet grid with categories and filters
-- [ ] Friendly placeholder screens for Match, Build and Saved
-- [ ] App name and icon; remove starter-template screens and assets
-- [ ] Check on a phone-sized screen
+- [x] Theme: colors, fonts, spacing; light mode only
+- [x] Welcome screen
+- [x] Four tabs: Closet, Match, Build, Saved
+- [x] Clothing types and sample closet, labeled "Demo" and "Sample"
+- [x] Closet grid with categories and filters
+- [x] Friendly placeholder screens for Match, Build and Saved
+- [x] App name and icon; remove starter-template screens and assets
+- [x] Check on a phone-sized screen
 
 ## 3. Demo Build and Saved
-- [ ] Slot rules (test first)
-- [ ] Outfit builder
-- [ ] Name, save, reopen and delete outfits for the session
+- [x] Slot rules and outfit state (test first)
+- [x] Outfit builder: choose, replace, remove, clear
+- [x] Name, save, reopen, edit and delete outfits for the session
+- [x] Check at 360, 375, 390, 430 and 1280px, with a keyboard and with enlarged text
+- [x] Independent review, with findings fixed
 
-## 4. Demo Match
+## 4. Demo inspiration matching
+- [ ] Bundled sample inspiration images (original art)
+- [ ] `InspirationAnalyzer` interface with the mock
 - [ ] Attribute validation and matching logic (test first)
-- [ ] `InspirationAnalyzer` interface with the mock and sample inspiration images
-- [ ] Match screen, and transfer to Build
+- [ ] Results, including missing pieces
+- [ ] Send matches to Build
+- [ ] The app says plainly that the analysis is simulated
+
+## Initial Christmas release: installable iPhone web app
+Starts after milestone 4. Deployment needs approval. See "Delivery" in ARCHITECTURE.md.
+- [ ] Web app manifest, home-screen icons, standalone display and iOS metadata
+- [ ] Safe areas, touch targets, scrolling and keyboard checked on a real iPhone
+- [ ] Caching and updates: a new deployment reaches an installed app
+- [ ] Vercel deployment over HTTPS, with all paths sent to `index.html`
+- [ ] Short Safari "Add to Home Screen" instructions
 
 ## 5. Private closet
 Needs approval to create a Supabase project.
@@ -36,17 +49,17 @@ Needs approval to create a Supabase project.
 - [ ] Sign-in, with public sign-up off
 - [ ] Add, edit and delete clothing, with photos resized before upload
 - [ ] Deleting or replacing a photo removes the old file (tested)
-- [ ] Build and Saved work with owned items
+- [ ] Build and Saved work with owned items, and outfits persist
 
-## 6. Real AI analysis
+## 6. Real AI matching
 Needs approval of the provider and its cost.
 - [ ] Verify privacy terms, pricing and image support; record the findings
-- [ ] Edge Function with user check, input limits and response validation
+- [ ] Edge Function with user check, input limits, cost limits and response validation
 - [ ] Remote analyzer; keep the mock for tests and demo mode
-- [ ] Match works with uploaded inspiration and owned items
+- [ ] Suggested attributes when adding clothing
+- [ ] Match works with uploaded inspiration (such as Pinterest screenshots) and owned items
 
-## 7. Release
-- [ ] Phone, accessibility and privacy checks
-- [ ] Vercel deployment (needs approval), including the rule that sends all paths to `index.html`
-
-If a gift link is needed sooner, a demo-only version can be deployed after milestone 2, with approval. It holds no personal data.
+## 7. Final release
+- [ ] End-to-end tests
+- [ ] Security, privacy, performance and accessibility checks
+- [ ] Decide whether a native iOS release is worthwhile

@@ -7,7 +7,7 @@ Status: this describes the target. TASKS.md shows what is built.
 ```text
 Expo app (web first)
   src/app        routes only
-  src/features   closet, match, build, saved
+  src/features   welcome, closet, outfits, match, build, saved
         |
         |  signed-in requests, limited by row-level security
         v
@@ -22,6 +22,7 @@ Supabase
 
 - `src/app/`: thin screens and layouts.
 - `src/features/<name>/`: components, hooks, types and logic for one feature.
+- `src/features/closet/` and `src/features/outfits/` also hold the clothing and outfit rules that other features use.
 - `src/components/`, `src/hooks/`, `src/constants/`: code shared by two or more features.
 - `src/lib/`: shared service setup, such as the Supabase client.
 - `supabase/`: migrations and Edge Functions.
@@ -38,6 +39,16 @@ The closet has two sources: bundled samples, or the signed-in user's database ro
 - Matching receives one closet as input and can only return items from it. It rejects a closet that mixes sources.
 
 **Why:** separating the data is safer than relying on every screen to remember a filter.
+
+## Outfits
+
+An outfit is `{ id, name, slots }`, where `slots` maps a slot to an item ID, like the `outfit_items` table below. Screens look the items up in the current closet, so a missing item simply leaves an empty slot.
+
+- `outfit.ts`: slot rules and validation, as pure functions.
+- `outfits-reducer.ts`: every change to the outfit being built (`draft`) and the saved list, as one pure function.
+- `outfits-context.tsx`: holds that state in memory at the app root. Build and Saved read it and send actions; neither knows about the other.
+
+The draft shares its ID with a saved outfit while that one is being edited, so saving replaces it. In milestone 5, My closet replaces the in-memory list with database rows; the slot rules stay.
 
 ## Data model
 
@@ -90,6 +101,10 @@ A pure function takes attributes and a closet, and returns results. It knows not
 3. 75 or more is a strong match; 50 to 74 is an alternative; if nothing reaches 50, the piece is missing.
 4. Break ties by item ID, so results are repeatable.
 
+## Delivery
+
+The first release is an installable web app for iPhone, hosted on Vercel over HTTPS. It is planned for after milestone 4 and is not built yet. It needs a manifest, home-screen icons, standalone display, safe-area handling and an update approach that never leaves her on an old version. Adding it must not break native builds.
+
 ## Decisions
 
 | Decision | Why | Trade-off |
@@ -97,5 +112,7 @@ A pure function takes attributes and a closet, and returns results. It knows not
 | `web.output: "single"` | All data is private and loads after sign-in; plain files need no server | No search-engine pages; the host must send all paths to `index.html` |
 | Supabase instead of Expo API routes | Auth, database, storage and functions share one security model | Free projects pause after a week of low activity |
 | Code scores matches, not AI | Repeatable, testable and cannot invent clothing | Less flexible than an AI's judgment |
+| Demo outfits in memory | Simple, and nothing is stored | A refresh loses them, so the app says so |
+| Installable web app first | Opens from her home screen without the App Store | Fewer device features than a native app |
 | Samples in code | Cannot be mistaken for owned rows | Changing samples needs a new release |
 | ESLint 9, not 10 | Plugins used by Expo's config do not list support for 10 | Revisit when Expo updates |

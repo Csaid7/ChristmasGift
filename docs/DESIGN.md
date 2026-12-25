@@ -19,11 +19,11 @@ Sage (about 2.4:1) and pink (about 1.6:1) are too faint for text or essential ic
 
 | Role | Style |
 |---|---|
-| Headings | Editorial serif |
-| Accents | Handwritten; a few words only, never instructions or controls |
-| Body and controls | Clean sans-serif, 16px by default |
+| Headings | DM Serif Display |
+| Accents | Shadows Into Light Two; a few words only, never instructions or controls |
+| Body and controls | DM Sans, 16px by default |
 
-Choose the font files in milestone 2, and check that their licenses allow embedding.
+All three use the SIL Open Font License, which allows embedding. Files and licenses are in `assets/fonts/`.
 
 ## Components
 
