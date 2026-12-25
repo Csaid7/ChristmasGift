@@ -1,0 +1,98 @@
+# Architecture: Laylah's Closet
+
+Status: this describes the target. TASKS.md shows what is built.
+
+## Overview
+
+```text
+Expo app (web first)
+  src/app        routes only
+  src/features   closet, match, build, saved
+        |
+        |  signed-in requests, limited by row-level security
+        v
+Supabase
+  Auth               one invited user
+  PostgreSQL         clothing_items, outfits, outfit_items
+  Private Storage    clothing photos
+  Edge Function      analyze-inspiration --> AI provider
+```
+
+## Code layout
+
+- `src/app/`: thin screens and layouts.
+- `src/features/<name>/`: components, hooks, types and logic for one feature.
+- `src/components/`, `src/hooks/`, `src/constants/`: code shared by two or more features.
+- `src/lib/`: shared service setup, such as the Supabase client.
+- `supabase/`: migrations and Edge Functions.
+- Tests: `__tests__/*-test.ts(x)` beside the code, never inside `src/app/`.
+
+Create a folder only when it has something to hold.
+
+## Demo mode and owned clothing
+
+The closet has two sources: bundled samples, or the signed-in user's database rows. The current mode chooses one source for the whole app.
+
+- Samples live in code, never in the database, so an ownership query cannot return one.
+- Every item carries `source: 'sample' | 'owned'`, which drives the "Sample" label.
+- Matching receives one closet as input and can only return items from it. It rejects a closet that mixes sources.
+
+**Why:** separating the data is safer than relying on every screen to remember a filter.
+
+## Data model
+
+| Table | Main columns |
+|---|---|
+| `clothing_items` | id, user_id, name, category, type, color, pattern, style, image_path, created_at |
+| `outfits` | id, user_id, name, created_at |
+| `outfit_items` | outfit_id, clothing_item_id, user_id, slot |
+
+- `outfit_items` allows one item per slot in each outfit.
+- Deleting an outfit or clothing item deletes its `outfit_items` rows. The outfit then shows an empty slot.
+
+## Security rules
+
+1. Row-level security is on for every table: users can only touch rows where `user_id` is their own ID.
+2. An `outfit_items` row must reference an outfit and a clothing item owned by the same user. The database enforces this.
+3. The photo bucket is private. Files sit under `<user_id>/`, and storage policies check that folder. The app displays them with short-lived signed URLs.
+4. Only the Supabase URL and publishable key reach the app. Secret and AI keys exist only as Edge Function secrets.
+5. The Edge Function verifies the user, limits image size and type, and validates the AI response.
+6. Hiding a screen behind sign-in is navigation, not protection. Rules 1 to 3 are the protection.
+
+A signed URL works for anyone who has it until it expires. The Supabase project owner can also see stored photos, and she should know that.
+
+## AI image analysis
+
+The rest of the app depends on one small interface, not on a provider:
+
+```ts
+interface InspirationAnalyzer {
+  analyze(image: InspirationImage): Promise<ClothingAttributes[]>;
+}
+```
+
+- **Mock:** fixed responses for development, tests and demo mode. No network, key or cost.
+- **Remote:** calls our Edge Function. Provider-specific code (Gemini or another) stays inside that function and returns the same `ClothingAttributes`.
+
+AI output is untrusted input. We validate it against our own list of categories, types, colors, patterns and styles before use. Inspiration images are analyzed and not stored.
+
+**Privacy gate:** the remote analyzer stays off until we have verified the provider's terms and pricing and the owner has approved it. Gemini's unpaid tier is ruled out for personal photos: its terms allow product-improvement use and human review.
+
+## Matching
+
+A pure function takes attributes and a closet, and returns results. It knows nothing about AI, Supabase or React, so it is easy to test and explain.
+
+1. The category must match exactly.
+2. Score: type 40, color 30, pattern 15, style 15 (total 100).
+3. 75 or more is a strong match; 50 to 74 is an alternative; if nothing reaches 50, the piece is missing.
+4. Break ties by item ID, so results are repeatable.
+
+## Decisions
+
+| Decision | Why | Trade-off |
+|---|---|---|
+| `web.output: "single"` | All data is private and loads after sign-in; plain files need no server | No search-engine pages; the host must send all paths to `index.html` |
+| Supabase instead of Expo API routes | Auth, database, storage and functions share one security model | Free projects pause after a week of low activity |
+| Code scores matches, not AI | Repeatable, testable and cannot invent clothing | Less flexible than an AI's judgment |
+| Samples in code | Cannot be mistaken for owned rows | Changing samples needs a new release |
+| ESLint 9, not 10 | Plugins used by Expo's config do not list support for 10 | Revisit when Expo updates |

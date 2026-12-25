@@ -39,3 +39,19 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Laylah's Closet
+
+Before feature work, read `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and `docs/TASKS.md`.
+
+- Keep `src/app/` thin. Feature code lives in `src/features/<name>/`; share code only when a second feature needs it.
+- Tests live in `__tests__/*-test.ts(x)` beside the code, never in `src/app/`.
+- Run `npm run check` (lint, typecheck, tests) before calling work done.
+- Write tests first for matching logic, validation and data rules. Never weaken a test to make incorrect code pass.
+- Demo samples and owned clothing never mix. Never present a sample as something the user owns.
+- AI only extracts attributes, behind the `InspirationAnalyzer` interface. Matching is deterministic and returns only items from the closet it was given.
+- Do not send personal photos to an AI provider until the privacy gate in `docs/ARCHITECTURE.md` is cleared.
+- Never put secrets in client code or `EXPO_PUBLIC_` variables. Every table needs row-level security and an ownership test.
+- Use the installed Superpowers skills instead of creating custom ones. Write one plan per milestone.
+- Ask the owner before deploying, provisioning services, enabling paid APIs or adding dependencies.
+- The owner is learning: explain significant decisions and trade-offs in plain language.
