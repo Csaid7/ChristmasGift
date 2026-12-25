@@ -2,18 +2,18 @@ import { Image } from 'expo-image';
 import { router, useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
 import { Art } from '@/components/ui/art';
 import { Button } from '@/components/ui/button';
 import { Colors, Fonts, Spacing, WideBreakpoint } from '@/constants/theme';
+import { useSafeArea } from '@/hooks/use-safe-area';
 
 import { ClothesRail } from './clothes-rail';
 
 export function WelcomeScreen() {
   const { width, height } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
+  const safe = useSafeArea();
   const isFocused = useIsFocused();
   const isWide = width >= WideBreakpoint;
   const sceneHeight = isWide
@@ -26,7 +26,7 @@ export function WelcomeScreen() {
       contentContainerStyle={[styles.content, isWide && styles.contentWide]}>
       {/* The clock and battery sit on the dark green panel. */}
       {isFocused && <StatusBar style="light" />}
-      <View style={[styles.panel, { paddingTop: insets.top + Spacing.md }, isWide && styles.panelWide]}>
+      <View style={[styles.panel, { paddingTop: safe('top', Spacing.md) }, isWide && styles.panelWide]}>
         <View style={{ height: sceneHeight }}>
           <ClothesRail />
         </View>
@@ -40,7 +40,7 @@ export function WelcomeScreen() {
         )}
       </View>
 
-      <View style={[styles.copy, isWide && styles.copyWide, { paddingBottom: insets.bottom + Spacing.lg }]}>
+      <View style={[styles.copy, isWide && styles.copyWide, { paddingBottom: safe('bottom', Spacing.lg) }]}>
         <View style={styles.titleBox}>
           <Art source={require('@/assets/images/art/sparks.svg')} style={styles.sparks} />
           <AppText variant="title" style={styles.title}>

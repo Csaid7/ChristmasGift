@@ -37,12 +37,17 @@ Work top to bottom. Each milestone gets one plan in `docs/superpowers/plans/`, a
 - [x] Independent review, with findings fixed
 
 ## Initial Christmas release: installable iPhone web app
-Starts after milestone 4. Deployment needs approval. See "Delivery" in ARCHITECTURE.md.
-- [ ] Web app manifest, home-screen icons, standalone display and iOS metadata
-- [ ] Safe areas, touch targets, scrolling and keyboard checked on a real iPhone
-- [ ] Caching and updates: a new deployment reaches an installed app
-- [ ] Vercel deployment over HTTPS, with all paths sent to `index.html`
-- [ ] Short Safari "Add to Home Screen" instructions
+Deployment needs approval. See RELEASE.md.
+- [x] Fix the layout: safe areas, long pages, overscroll, keyboard, 44px side tabs
+- [x] Web app manifest, home-screen icons, standalone display and iOS metadata
+- [x] Caching and updates: a new version reaches an app that is already open (tested with a simulated deployment)
+- [x] Vercel configuration, with all paths sent to `index.html`
+- [x] CI runs the production export and checks it
+- [x] Safari "Add to Home Screen" instructions
+- [ ] Independent review, with findings fixed
+- [ ] Owner: protect `master` on GitHub
+- [ ] Owner: approve and run the first production deployment
+- [ ] Owner: device checks on a real iPhone and a Mac (list in RELEASE.md)
 
 ## 5. Private closet
 Needs approval to create a Supabase project.

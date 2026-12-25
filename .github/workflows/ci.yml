@@ -8,7 +8,13 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same pull request replaces the run in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  # Branch protection and Vercel both refer to this job by its name, "check".
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -22,3 +28,5 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      # The same command Vercel runs, including the checks in scripts/check-export.js.
+      - run: npm run build:web

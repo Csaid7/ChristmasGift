@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Icon } from '@/components/ui/icon';
+import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Colors, MaxContentWidth, Radius, Spacing, WideBreakpoint } from '@/constants/theme';
 
@@ -27,8 +27,20 @@ export function ClosetScreen() {
   const items = filterClothes(SAMPLE_CLOSET, filters);
 
   return (
-    <SafeAreaView edges={['top']} style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
+    <>
+      <Screen
+        contentContainerStyle={styles.content}
+        overlay={
+          <View style={styles.addArea}>
+            <Pressable
+              role="button"
+              aria-label="Add clothing"
+              onPress={() => setShowAddNotice(true)}
+              style={({ pressed }) => [styles.add, pressed && styles.addPressed]}>
+              <Icon name="plus" size={26} color={Colors.cream} />
+            </Pressable>
+          </View>
+        }>
         <ScreenHeader title="Closet" accent="Sample clothes to play with" />
 
         <View style={styles.controls}>
@@ -66,17 +78,7 @@ export function ClosetScreen() {
             <Button label="Show everything" onPress={() => setFilters(NO_FILTERS)} />
           </View>
         )}
-      </ScrollView>
-
-      <View style={styles.addArea}>
-        <Pressable
-          role="button"
-          aria-label="Add clothing"
-          onPress={() => setShowAddNotice(true)}
-          style={({ pressed }) => [styles.add, pressed && styles.addPressed]}>
-          <Icon name="plus" size={26} color={Colors.cream} />
-        </Pressable>
-      </View>
+      </Screen>
 
       <Dialog
         visible={showAddNotice}
@@ -85,19 +87,13 @@ export function ClosetScreen() {
         dismissLabel="Got it"
         onDismiss={() => setShowAddNotice(false)}
       />
-    </SafeAreaView>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.cream },
-  content: {
-    width: '100%',
-    maxWidth: MaxContentWidth,
-    alignSelf: 'center',
-    // Leaves room for the add button below the last row.
-    paddingBottom: 96,
-  },
+  // Leaves room for the add button below the last row.
+  content: { paddingBottom: 96 },
   controls: { gap: 12, paddingVertical: Spacing.sm },
   count: { paddingHorizontal: Spacing.md, paddingTop: Spacing.xs, paddingBottom: Spacing.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 11 },

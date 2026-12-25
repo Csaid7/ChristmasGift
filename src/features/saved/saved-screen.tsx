@@ -1,15 +1,15 @@
 import { router } from 'expo-router';
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { TapedCard } from '@/components/taped-card';
 import { AppText } from '@/components/ui/app-text';
 import { Art } from '@/components/ui/art';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
+import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
-import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
+import { Colors, Spacing } from '@/constants/theme';
 import type { Outfit } from '@/features/outfits/outfit';
 import { useOutfits } from '@/features/outfits/outfits-context';
 import { hasUnsavedChanges } from '@/features/outfits/outfits-reducer';
@@ -50,8 +50,8 @@ export function SavedScreen() {
   };
 
   return (
-    <SafeAreaView edges={['top']} style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
+    <>
+      <Screen>
         <ScreenHeader title="Saved" accent="Keep the good ones" titleRef={title} />
         <AppText variant="caption" aria-live="polite" style={styles.note}>
           {state.saved.length === 1 ? '1 demo outfit' : `${state.saved.length} demo outfits`}
@@ -92,7 +92,7 @@ export function SavedScreen() {
             <Button label="Build an outfit" icon="arrow" onPress={() => router.navigate('/build')} />
           </View>
         )}
-      </ScrollView>
+      </Screen>
 
       {question?.about === 'delete' && (
         <Dialog
@@ -131,13 +131,11 @@ export function SavedScreen() {
           }}
         />
       )}
-    </SafeAreaView>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.cream },
-  content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', paddingBottom: Spacing.xl },
   note: { paddingHorizontal: Spacing.md },
   lookbook: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: Spacing.sm, paddingTop: Spacing.lg },
   cell: { paddingHorizontal: Spacing.sm, paddingBottom: Spacing.xl },

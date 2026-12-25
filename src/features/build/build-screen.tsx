@@ -1,13 +1,13 @@
 import { router, useIsFocused } from 'expo-router';
 import { type ComponentRef, type Ref, useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, type TextInput, useWindowDimensions, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, type TextInput, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
+import { Screen, stickyColumn } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
-import { Colors, MaxContentWidth, Spacing, WideBreakpoint } from '@/constants/theme';
+import { Spacing, WideBreakpoint } from '@/constants/theme';
 import { SAMPLE_CLOSET } from '@/features/closet/sample-closet';
 import { itemsInOutfit, outfitErrors } from '@/features/outfits/outfit';
 import { useOutfits } from '@/features/outfits/outfits-context';
@@ -83,15 +83,12 @@ function Builder({ titleRef }: { titleRef: Ref<ComponentRef<typeof View>> }) {
   };
 
   return (
-    <SafeAreaView edges={['top']} style={styles.screen}>
-      <ScrollView
-        automaticallyAdjustKeyboardInsets
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.content}>
+    <>
+      <Screen automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
         <ScreenHeader title="Build" accent="Mix, swap, repeat" titleRef={titleRef} />
 
         <View style={isWide && styles.columns}>
-          <View style={isWide && styles.previewColumn}>
+          <View style={isWide && [styles.previewColumn, stickyColumn]}>
             <OutfitPreview items={items} title={editing ? 'Editing a saved outfit' : 'Today’s outfit'} />
           </View>
 
@@ -126,7 +123,7 @@ function Builder({ titleRef }: { titleRef: Ref<ComponentRef<typeof View>> }) {
             </View>
           </View>
         </View>
-      </ScrollView>
+      </Screen>
 
       <Dialog
         visible={confirmingDiscard}
@@ -136,13 +133,12 @@ function Builder({ titleRef }: { titleRef: Ref<ComponentRef<typeof View>> }) {
         onDismiss={() => setConfirmingDiscard(false)}
         confirm={{ label: 'Discard changes', onPress: clear }}
       />
-    </SafeAreaView>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.cream },
-  content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', paddingBottom: Spacing.xl },
+  screen: { flex: 1 },
   columns: { flexDirection: 'row', alignItems: 'flex-start' },
   previewColumn: { flex: 1 },
   controlsColumn: { flex: 1 },

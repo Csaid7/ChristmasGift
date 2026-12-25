@@ -1,11 +1,11 @@
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
+import { Screen } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Tag } from '@/components/ui/tag';
-import { Colors, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { Colors, Radius, Spacing } from '@/constants/theme';
 
 import type { InspirationAnalyzer, InspirationImage } from './analyzer';
 import { INSPIRATION_IMAGES } from './inspiration-images';
@@ -31,9 +31,8 @@ export function MatchScreen({ analyzer = mockAnalyzer }: { analyzer?: Inspiratio
   };
 
   return (
-    <SafeAreaView edges={['top']} style={styles.screen}>
-      {/* The key returns to the top for each look. */}
-      <ScrollView key={look?.id ?? 'picker'} contentContainerStyle={styles.content}>
+    // The key returns to the top for each look.
+    <Screen key={look?.id ?? 'picker'}>
         <ScreenHeader title="Match" accent="Found a look you love?" titleRef={title} />
         <View style={styles.notice}>
           <Tag label="Simulated AI" />
@@ -52,14 +51,11 @@ export function MatchScreen({ analyzer = mockAnalyzer }: { analyzer?: Inspiratio
         ) : (
           <LookPicker looks={INSPIRATION_IMAGES} onPick={show} />
         )}
-      </ScrollView>
-    </SafeAreaView>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.cream },
-  content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', paddingBottom: Spacing.xl },
   notice: {
     gap: 6,
     marginHorizontal: Spacing.md,

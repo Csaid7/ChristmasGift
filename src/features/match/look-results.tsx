@@ -4,6 +4,7 @@ import { ActivityIndicator, StyleSheet, useWindowDimensions, View } from 'react-
 import { TapedCard } from '@/components/taped-card';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
+import { stickyColumn } from '@/components/ui/screen';
 import { Colors, Spacing, WideBreakpoint } from '@/constants/theme';
 import { SAMPLE_CLOSET } from '@/features/closet/sample-closet';
 
@@ -27,7 +28,7 @@ export function LookResults({ look, analyzer, onRetry, onLeave }: LookResultsPro
 
   return (
     <View style={isWide && styles.columns}>
-      <View style={[styles.look, isWide && styles.lookWide]}>
+      <View style={[styles.look, isWide && [styles.lookWide, stickyColumn]]}>
         <TapedCard style={styles.card}>
           <Image source={look.image} alt={look.description} contentFit="cover" style={styles.photo} />
           <AppText variant="hand" style={styles.name}>

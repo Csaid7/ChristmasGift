@@ -105,7 +105,13 @@ The flow is: picture → analyzer → validated attributes → matcher → resul
 
 ## Delivery
 
-The first release is an installable web app for iPhone, hosted on Vercel over HTTPS. It is planned for after milestone 4 and is not built yet. It needs a manifest, home-screen icons, standalone display, safe-area handling and an update approach that never leaves her on an old version. Adding it must not break native builds.
+The first release is an installable web app for iPhone, built for Vercel. `docs/RELEASE.md` covers the pipeline, installation and updates.
+
+- **Layout:** every tab uses `Screen` (`src/components/ui/screen.tsx`). Only its content scrolls; the navigation sits outside it.
+- **Safe areas:** use `useSafeArea`, never the library's insets directly. Expo Router reports zero insets on web, so web needs CSS `env()` values.
+- **Heights:** use `useAppHeight` for sizing. On web, `useWindowDimensions().height` shrinks when the iPhone keyboard opens.
+- **Installing:** `public/manifest.json`, the icons and the iOS tags in `public/index.html`. Native builds ignore them.
+- **Updating:** `src/features/update/` compares the running scripts with the live page when the app is reopened. It never clears outfits without asking.
 
 ## Decisions
 
@@ -116,5 +122,7 @@ The first release is an installable web app for iPhone, hosted on Vercel over HT
 | Code scores matches, not AI | Repeatable, testable and cannot invent clothing | Less flexible than an AI's judgment |
 | Demo outfits in memory | Simple, and nothing is stored | A refresh loses them, so the app says so |
 | Installable web app first | Opens from her home screen without the App Store | Fewer device features than a native app |
+| No service worker | The usual reason installed apps get stuck on old versions | No offline use |
+| One script for the whole web app (`asyncRoutes` off) | Separate tab files vanish on each deployment, which would break an app left open | About 85 KB more to load at the start |
 | Samples in code | Cannot be mistaken for owned rows | Changing samples needs a new release |
 | ESLint 9, not 10 | Plugins used by Expo's config do not list support for 10 | Revisit when Expo updates |
