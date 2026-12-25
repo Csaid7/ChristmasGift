@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
+import { ToggleButton } from '@/components/ui/toggle-button';
 import { Colors, Fonts, Radius, Spacing, TouchTarget } from '@/constants/theme';
 
 import { toggle } from './filter-clothes';
@@ -104,9 +105,8 @@ type OptionProps = { label: string; swatch?: string; checked: boolean; onPress: 
 
 function Option({ label, swatch, checked, onPress }: OptionProps) {
   return (
-    <Pressable
-      role="checkbox"
-      aria-checked={checked}
+    <ToggleButton
+      selected={checked}
       aria-label={label}
       onPress={onPress}
       style={[styles.pill, checked && styles.optionChecked]}>
@@ -118,7 +118,7 @@ function Option({ label, swatch, checked, onPress }: OptionProps) {
       <AppText variant="label" style={[styles.optionText, checked && styles.optionTextChecked]}>
         {label}
       </AppText>
-    </Pressable>
+    </ToggleButton>
   );
 }
 

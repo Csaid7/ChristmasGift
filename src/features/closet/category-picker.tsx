@@ -1,7 +1,8 @@
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
+import { ToggleButton } from '@/components/ui/toggle-button';
 import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
 
 import { CATEGORIES, type Category } from './types';
@@ -25,17 +26,16 @@ export function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      role="radiogroup"
+      role="group"
       aria-label="Category"
       contentContainerStyle={styles.row}>
       {[null, ...CATEGORIES].map((category) => {
         const isSelected = category === selected;
         const label = category ? CATEGORY_LABELS[category] : 'All';
         return (
-          <Pressable
+          <ToggleButton
             key={label}
-            role="radio"
-            aria-checked={isSelected}
+            selected={isSelected}
             aria-label={label}
             onPress={() => onSelect(category)}
             style={({ pressed }) => [styles.option, pressed && styles.pressed]}>
@@ -49,7 +49,7 @@ export function CategoryPicker({ selected, onSelect }: CategoryPickerProps) {
             <AppText variant="caption" style={isSelected && styles.labelSelected}>
               {label}
             </AppText>
-          </Pressable>
+          </ToggleButton>
         );
       })}
     </ScrollView>

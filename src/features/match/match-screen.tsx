@@ -21,7 +21,7 @@ export function MatchScreen() {
             <Art source={require('@/assets/images/samples/forest-beret.svg')} style={styles.beret} />
           </View>
           <AppText variant="hand" style={styles.caption}>
-            the inspiration
+            sample inspiration
           </AppText>
         </TapedCard>
         <Art source={require('@/assets/images/art/sparks.svg')} style={styles.sparks} />

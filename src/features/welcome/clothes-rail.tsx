@@ -12,7 +12,7 @@ const hanging = [
   { left: '31%', turn: '0deg', source: require('@/assets/images/samples/velvet-party-dress.svg') },
 ] as const;
 
-/** The welcome illustration. Positions are percentages, so it scales as one picture. */
+/** The welcome illustration. Garments scale with the scene; the gift tag keeps a readable size. */
 export function ClothesRail() {
   return (
     <View aria-hidden style={styles.scene}>
@@ -30,8 +30,8 @@ export function ClothesRail() {
         <AppText variant="hand" style={styles.tagText}>
           Merry Christmas
         </AppText>
+          <Art source={require('@/assets/images/art/holly.svg')} style={styles.holly} />
       </View>
-      <Art source={require('@/assets/images/art/holly.svg')} style={styles.holly} />
     </View>
   );
 }
@@ -77,5 +77,5 @@ const styles = StyleSheet.create({
   },
   tagHole: { width: 8, height: 8, borderRadius: 4, backgroundColor: Colors.forest },
   tagText: { fontSize: 16, lineHeight: 24 },
-  holly: { position: 'absolute', left: '49%', bottom: '15%', width: '17%', height: '15%' },
+  holly: { position: 'absolute', right: -12, top: -25, width: 56, height: 42 },
 });

@@ -6,6 +6,8 @@ export const Colors = {
   cream: '#FAF6ED',
   pink: '#E9B9BD',
   charcoal: '#242822',
+  /** A pale pink photo background. */
+  blush: '#F6E3E2',
   /** Slightly lighter than cream, for cards and controls. */
   paper: '#FFFDF8',
   /** Secondary text. Readable on cream, paper and pistachio. */

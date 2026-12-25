@@ -7,7 +7,7 @@ Status: this describes the target. TASKS.md shows what is built.
 ```text
 Expo app (web first)
   src/app        routes only
-  src/features   closet, match, build, saved
+  src/features   welcome, closet, match, build, saved
         |
         |  signed-in requests, limited by row-level security
         v

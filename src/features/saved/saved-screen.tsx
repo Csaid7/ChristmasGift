@@ -21,6 +21,9 @@ export function SavedScreen() {
           <AppText variant="hand" style={styles.caption}>
             Sunday coffee
           </AppText>
+          <AppText variant="caption" style={styles.sample}>
+            Sample outfit
+          </AppText>
         </TapedCard>
         <TapedCard style={styles.right}>
           <View style={[styles.photo, styles.photoPink]}>
@@ -29,6 +32,9 @@ export function SavedScreen() {
           </View>
           <AppText variant="hand" style={styles.caption}>
             Holiday party
+          </AppText>
+          <AppText variant="caption" style={styles.sample}>
+            Sample outfit
           </AppText>
         </TapedCard>
       </View>
@@ -41,10 +47,11 @@ const styles = StyleSheet.create({
   left: { flex: 1, maxWidth: 190, transform: [{ rotate: '-3deg' }] },
   right: { flex: 1, maxWidth: 190, marginTop: 22, transform: [{ rotate: '2.5deg' }] },
   photo: { height: 200, overflow: 'hidden', backgroundColor: Colors.pistachio },
-  photoPink: { backgroundColor: '#F6E3E2' },
+  photoPink: { backgroundColor: Colors.blush },
   upper: { position: 'absolute', left: '3%', top: 2, width: '66%', height: 118 },
   lower: { position: 'absolute', right: '1%', bottom: 4, width: '62%', height: 122 },
   dress: { position: 'absolute', left: '2%', bottom: 4, width: '80%', height: 168 },
   pearls: { position: 'absolute', right: '3%', top: 4, width: '34%', height: 72 },
+  sample: { textAlign: 'center' },
   caption: { fontSize: 18, lineHeight: 26, textAlign: 'center', paddingTop: 6 },
 });

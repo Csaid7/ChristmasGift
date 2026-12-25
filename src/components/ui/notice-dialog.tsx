@@ -1,4 +1,4 @@
-import { Modal, StyleSheet, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Colors, Radius, Spacing } from '@/constants/theme';
 
@@ -17,13 +17,13 @@ export function NoticeDialog({ visible, title, message, dismissLabel, onDismiss 
   return (
     <Modal visible={visible} transparent aria-label={title} onRequestClose={onDismiss}>
       <View style={styles.scrim}>
-        <View style={styles.card}>
+        <ScrollView style={styles.card} contentContainerStyle={styles.content}>
           <AppText variant="subtitle" role="heading">
             {title}
           </AppText>
           <AppText style={styles.message}>{message}</AppText>
           <Button label={dismissLabel} onPress={onDismiss} />
-        </View>
+        </ScrollView>
       </View>
     </Modal>
   );
@@ -40,9 +40,10 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 400,
-    padding: Spacing.lg,
+    flexGrow: 0,
     borderRadius: Radius.lg,
     backgroundColor: Colors.cream,
   },
+  content: { padding: Spacing.lg },
   message: { marginTop: 12, marginBottom: Spacing.lg },
 });

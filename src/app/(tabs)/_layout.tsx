@@ -13,7 +13,8 @@ const tabs = [
 ] as const;
 
 export default function TabsLayout() {
-  const isWide = useWindowDimensions().width >= WideBreakpoint;
+  const { width, fontScale } = useWindowDimensions();
+  const isWide = width >= WideBreakpoint;
   const insets = useSafeAreaInsets();
 
   return (
@@ -29,7 +30,7 @@ export default function TabsLayout() {
         tabBarItemStyle: { minHeight: 48 },
         tabBarStyle: [
           { backgroundColor: Colors.paper, borderColor: Colors.line },
-          isWide ? { minWidth: 200, width: 200 } : { height: 62 + insets.bottom, paddingTop: 4 },
+          isWide ? { minWidth: 200, width: 200 } : { height: 46 + 16 * fontScale + insets.bottom, paddingTop: 4 },
         ],
       }}>
       {tabs.map(({ name, title }) => (

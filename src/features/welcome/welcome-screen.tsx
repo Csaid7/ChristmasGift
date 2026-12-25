@@ -1,5 +1,6 @@
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,6 +14,7 @@ import { ClothesRail } from './clothes-rail';
 export function WelcomeScreen() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const isFocused = useIsFocused();
   const isWide = width >= WideBreakpoint;
   const sceneHeight = isWide
     ? Math.min(560, width * 0.4)
@@ -22,6 +24,8 @@ export function WelcomeScreen() {
     <ScrollView
       style={styles.screen}
       contentContainerStyle={[styles.content, isWide && styles.contentWide]}>
+      {/* The clock and battery sit on the dark green panel. */}
+      {isFocused && <StatusBar style="light" />}
       <View style={[styles.panel, { paddingTop: insets.top + Spacing.md }, isWide && styles.panelWide]}>
         <View style={{ height: sceneHeight }}>
           <ClothesRail />
@@ -37,7 +41,7 @@ export function WelcomeScreen() {
       </View>
 
       <View style={[styles.copy, isWide && styles.copyWide, { paddingBottom: insets.bottom + Spacing.lg }]}>
-        <View>
+        <View style={styles.titleBox}>
           <Art source={require('@/assets/images/art/sparks.svg')} style={styles.sparks} />
           <AppText variant="title" style={styles.title}>
             {'Laylah’s\nCloset'}
@@ -81,8 +85,9 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.sm,
   },
   copyWide: { flex: 1, maxWidth: 560, paddingHorizontal: Spacing.xxl },
-  title: { fontSize: 60, lineHeight: 58 },
-  sparks: { position: 'absolute', left: 226, top: -4, width: 34, height: 34 },
+  titleBox: { alignSelf: 'flex-start' },
+  title: { fontSize: 60, lineHeight: 61 },
+  sparks: { position: 'absolute', right: -44, top: -4, width: 34, height: 34 },
   subtitle: { alignSelf: 'flex-start', marginTop: 10 },
   subtitleText: { fontSize: 22, lineHeight: 32 },
   underline: { height: 14, marginTop: -4 },

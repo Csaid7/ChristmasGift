@@ -10,7 +10,7 @@ A private, Clueless-inspired digital wardrobe, made as a Christmas gift for one 
 |---|---|---|
 | Clothing | Bundled sample items | Items owned by the signed-in user |
 | Sign-in | Not needed | Required |
-| Labeling | A visible "Demo" label on every screen and "Sample" on every item | None |
+| Labeling | A visible "Demo" label on every tab and "Sample" on every item | None |
 | Match, Build, Saved | Work, using samples only | Work, using owned items only |
 
 The two modes never mix. A demo result is worded as a sample ("From the sample closet"), never as something she owns. Samples are never written to her account.
