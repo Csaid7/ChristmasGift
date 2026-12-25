@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ComponentRef, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
@@ -21,6 +21,7 @@ type PiecePickerProps = {
 /** Choose a slot, then the piece that goes in it. */
 export function PiecePicker({ slots, closet, onPlace, onRemove }: PiecePickerProps) {
   const [slot, setSlot] = useState<Category>('top');
+  const selectedTile = useRef<ComponentRef<typeof View>>(null);
   const chosen = itemsInOutfit(slots, closet);
   const current = chosen.find(({ category }) => category === slot);
   const conflicts = conflictingSlots(slots, slot);
@@ -37,6 +38,7 @@ export function PiecePicker({ slots, closet, onPlace, onRemove }: PiecePickerPro
         {CATEGORIES.map((category) => (
           <CategoryTile
             key={category}
+            ref={category === slot ? selectedTile : undefined}
             category={category}
             label={CATEGORY_LABELS[category]}
             selected={category === slot}
@@ -54,7 +56,11 @@ export function PiecePicker({ slots, closet, onPlace, onRemove }: PiecePickerPro
           <Pressable
             role="button"
             aria-label={`Remove ${current.name}`}
-            onPress={() => onRemove(slot)}
+            onPress={() => {
+              // This button is about to disappear, so hand keyboard focus to the slot.
+              selectedTile.current?.focus();
+              onRemove(slot);
+            }}
             style={styles.remove}>
             <AppText variant="label" style={styles.removeText}>
               Remove

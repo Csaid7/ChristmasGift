@@ -1,4 +1,5 @@
-import { StyleSheet, TextInput, View } from 'react-native';
+import { type ComponentRef, type Ref, useId } from 'react';
+import { Platform, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Colors, Fonts, Radius } from '@/constants/theme';
@@ -9,15 +10,27 @@ type NameFieldProps = {
   onChange: (name: string) => void;
   onSubmit: () => void;
   error?: string;
+  ref?: Ref<ComponentRef<typeof TextInput>>;
 };
 
-export function NameField({ value, onChange, onSubmit, error }: NameFieldProps) {
+export function NameField({ value, onChange, onSubmit, error, ref }: NameFieldProps) {
+  const errorId = useId();
+  // Ties the message to the field, so it is read out again on returning to it.
+  const errorProps = error
+    ? Platform.select({
+        web: { 'aria-invalid': true, 'aria-describedby': errorId },
+        default: { accessibilityHint: error },
+      })
+    : undefined;
+
   return (
     <View style={styles.field}>
       <AppText variant="label" aria-hidden>
         Outfit name
       </AppText>
       <TextInput
+        ref={ref}
+        {...errorProps}
         aria-label="Outfit name"
         value={value}
         onChangeText={onChange}
@@ -29,7 +42,11 @@ export function NameField({ value, onChange, onSubmit, error }: NameFieldProps) 
         autoComplete="off"
         style={[styles.input, error && styles.inputError]}
       />
-      {error && <AppText variant="label" role="alert">{error}</AppText>}
+      {error && (
+        <AppText id={errorId} variant="label" role="alert">
+          {error}
+        </AppText>
+      )}
     </View>
   );
 }

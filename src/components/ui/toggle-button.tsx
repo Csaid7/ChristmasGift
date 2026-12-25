@@ -1,6 +1,10 @@
-import { Platform, Pressable, type PressableProps } from 'react-native';
+import type { ComponentRef, Ref } from 'react';
+import { Platform, Pressable, type PressableProps, type View } from 'react-native';
 
-type ToggleButtonProps = Omit<PressableProps, 'role'> & { selected: boolean };
+type ToggleButtonProps = Omit<PressableProps, 'role'> & {
+  selected: boolean;
+  ref?: Ref<ComponentRef<typeof View>>;
+};
 
 /**
  * A button that stays on or off. It is a real button on the web, so both Enter and Space work.

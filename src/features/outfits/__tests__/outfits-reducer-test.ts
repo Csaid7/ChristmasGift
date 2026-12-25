@@ -90,9 +90,12 @@ it('ignores a request to open an outfit that does not exist', () => {
   expect(run(withCoffee, { type: 'open', id: 'missing' })).toBe(withCoffee);
 });
 
-it('removes one item', () => {
+it('removes one item, and an emptied outfit cannot be saved', () => {
   const state = run(INITIAL_OUTFITS, { type: 'place', item: tee }, { type: 'remove', slot: 'top' });
-  expect(state.draft.slots).toEqual({});
+  expect(state.draft.slots).toStrictEqual({});
+
+  const named = run(state, { type: 'rename', name: 'Nothing to wear' });
+  expect(run(named, { type: 'save' })).toBe(named);
 });
 
 describe('hasUnsavedChanges', () => {

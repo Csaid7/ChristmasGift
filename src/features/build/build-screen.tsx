@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, type TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
+import { Dialog } from '@/components/ui/dialog';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Colors, MaxContentWidth, Spacing, WideBreakpoint } from '@/constants/theme';
 import { SAMPLE_CLOSET } from '@/features/closet/sample-closet';
@@ -18,26 +19,60 @@ import { PiecePicker } from './piece-picker';
 
 export function BuildScreen() {
   const { state } = useOutfits();
+  const [cleared, setCleared] = useState(false);
   // A new key gives each outfit a fresh builder: scrolled to the top, with no old messages.
-  return <Builder key={state.draft.id} />;
+  return (
+    <Builder
+      key={state.draft.id}
+      focusTitle={cleared}
+      onSaved={() => setCleared(false)}
+      onCleared={() => setCleared(true)}
+    />
+  );
 }
 
-function Builder() {
+type BuilderProps = {
+  /** After clearing, the pressed button is gone, so keyboard focus starts from the title. */
+  focusTitle: boolean;
+  onSaved: () => void;
+  onCleared: () => void;
+};
+
+function Builder({ focusTitle, onSaved, onCleared }: BuilderProps) {
   const { state, dispatch } = useOutfits();
   const [triedToSave, setTriedToSave] = useState(false);
+  const [confirmingDiscard, setConfirmingDiscard] = useState(false);
+  const title = useRef<ComponentRef<typeof View>>(null);
+  const nameInput = useRef<ComponentRef<typeof TextInput>>(null);
   const isWide = useWindowDimensions().width >= WideBreakpoint;
 
   const { draft } = state;
   const editing = isEditing(state);
+  const unsaved = hasUnsavedChanges(state);
   const items = itemsInOutfit(draft.slots, SAMPLE_CLOSET);
   const errors = outfitErrors(draft);
+
+  useEffect(() => {
+    if (focusTitle) {
+      title.current?.focus();
+    }
+  }, [focusTitle]);
+
+  const clear = () => {
+    dispatch({ type: 'clear' });
+    onCleared();
+  };
 
   const save = () => {
     if (errors.items || errors.name) {
       setTriedToSave(true);
+      if (!errors.items) {
+        nameInput.current?.focus();
+      }
       return;
     }
     dispatch({ type: 'save' });
+    onSaved();
     router.navigate('/saved');
   };
 
@@ -47,7 +82,7 @@ function Builder() {
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}>
-        <ScreenHeader title="Build" accent="Mix, swap, repeat" />
+        <ScreenHeader title="Build" accent="Mix, swap, repeat" titleRef={title} />
 
         <View style={isWide && styles.columns}>
           <View style={isWide && styles.previewColumn}>
@@ -64,6 +99,7 @@ function Builder() {
 
             <View style={styles.save}>
               <NameField
+                ref={nameInput}
                 value={draft.name}
                 onChange={(name) => dispatch({ type: 'rename', name })}
                 onSubmit={save}
@@ -71,11 +107,11 @@ function Builder() {
               />
               {triedToSave && errors.items && <AppText variant="label" role="alert">{errors.items}</AppText>}
               <Button label={editing ? 'Save changes' : 'Save outfit'} icon="saved" onPress={save} />
-              {(editing || hasUnsavedChanges(state)) && (
+              {(editing || unsaved) && (
                 <Button
                   label={editing ? 'Stop editing' : 'Clear outfit'}
                   variant="secondary"
-                  onPress={() => dispatch({ type: 'clear' })}
+                  onPress={() => (editing && unsaved ? setConfirmingDiscard(true) : clear())}
                 />
               )}
               <AppText variant="caption">
@@ -85,6 +121,15 @@ function Builder() {
           </View>
         </View>
       </ScrollView>
+
+      <Dialog
+        visible={confirmingDiscard}
+        title="Discard your changes?"
+        message="The saved outfit will stay the way it was."
+        dismissLabel="Keep editing"
+        onDismiss={() => setConfirmingDiscard(false)}
+        confirm={{ label: 'Discard changes', onPress: clear }}
+      />
     </SafeAreaView>
   );
 }

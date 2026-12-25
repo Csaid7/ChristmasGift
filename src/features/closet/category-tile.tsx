@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import type { ComponentRef, Ref } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
@@ -16,11 +17,13 @@ type CategoryTileProps = {
   onPress: () => void;
   /** An item to show in place of the icon. */
   item?: ClothingItem;
+  ref?: Ref<ComponentRef<typeof View>>;
 };
 
-export function CategoryTile({ category, label, selected, onPress, item }: CategoryTileProps) {
+export function CategoryTile({ category, label, selected, onPress, item, ref }: CategoryTileProps) {
   return (
     <ToggleButton
+      ref={ref}
       selected={selected}
       aria-label={item ? `${label}, ${item.name} chosen` : label}
       onPress={onPress}

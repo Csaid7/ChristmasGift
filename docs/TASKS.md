@@ -23,8 +23,8 @@ Work top to bottom. Each milestone gets one plan in `docs/superpowers/plans/`, a
 - [x] Slot rules and outfit state (test first)
 - [x] Outfit builder: choose, replace, remove, clear
 - [x] Name, save, reopen, edit and delete outfits for the session
-- [x] Check at 360, 390, 430 and 1280px, with a keyboard and with enlarged text
-- [ ] Independent review, with findings fixed
+- [x] Check at 360, 375, 390, 430 and 1280px, with a keyboard and with enlarged text
+- [x] Independent review, with findings fixed
 
 ## 4. Demo inspiration matching
 - [ ] Bundled sample inspiration images (original art)

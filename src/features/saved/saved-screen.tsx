@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -21,8 +21,17 @@ type Question = { about: 'delete' | 'replace'; outfit: Outfit };
 export function SavedScreen() {
   const { state, dispatch } = useOutfits();
   const [question, setQuestion] = useState<Question | null>(null);
+  const [deletedId, setDeletedId] = useState<string | null>(null);
+  const title = useRef<ComponentRef<typeof View>>(null);
   const { width } = useWindowDimensions();
   const columns = width >= 600 ? 3 : 2;
+
+  useEffect(() => {
+    // The deleted card held keyboard focus, so move it somewhere that still exists.
+    if (deletedId) {
+      title.current?.focus();
+    }
+  }, [deletedId]);
 
   const open = ({ id }: Outfit) => {
     dispatch({ type: 'open', id });
@@ -43,7 +52,10 @@ export function SavedScreen() {
   return (
     <SafeAreaView edges={['top']} style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
-        <ScreenHeader title="Saved" accent="Keep the good ones" />
+        <ScreenHeader title="Saved" accent="Keep the good ones" titleRef={title} />
+        <AppText variant="caption" aria-live="polite" style={styles.note}>
+          {state.saved.length === 1 ? '1 demo outfit' : `${state.saved.length} demo outfits`}
+        </AppText>
 
         {state.saved.length > 0 ? (
           <>
@@ -86,13 +98,18 @@ export function SavedScreen() {
         <Dialog
           visible
           title={`Delete “${question.outfit.name}”?`}
-          message="This takes the outfit out of your lookbook. The clothes stay in the closet."
+          message={
+            question.outfit.id === state.draft.id && hasUnsavedChanges(state)
+              ? 'This also clears it from Build, including changes you haven’t saved.'
+              : 'This takes the outfit out of your lookbook. The clothes stay in the closet.'
+          }
           dismissLabel="Keep it"
           onDismiss={() => setQuestion(null)}
           confirm={{
             label: 'Delete outfit',
             onPress: () => {
               dispatch({ type: 'delete', id: question.outfit.id });
+              setDeletedId(question.outfit.id);
               setQuestion(null);
             },
           }}
@@ -106,7 +123,7 @@ export function SavedScreen() {
           dismissLabel="Keep building"
           onDismiss={() => setQuestion(null)}
           confirm={{
-            label: `Open ${question.outfit.name} instead`,
+            label: 'Open it instead',
             onPress: () => {
               setQuestion(null);
               open(question.outfit);

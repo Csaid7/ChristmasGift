@@ -11,6 +11,8 @@ export function OutfitPreview({ items, title }: { items: ClothingItem[]; title: 
   const { width, height } = useWindowDimensions();
   // On phones, stay short enough that the clothes below are in view.
   const maxWidth = width >= WideBreakpoint ? 430 : Math.min(430, Math.max(240, height * 0.4));
+  // Square, like the collage, but free to grow when the text needs more room.
+  const minHeight = maxWidth - 2 * (Spacing.md + Spacing.sm + 2);
   const count = items.length === 1 ? '1 sample piece' : `${items.length} sample pieces`;
 
   return (
@@ -27,9 +29,11 @@ export function OutfitPreview({ items, title }: { items: ClothingItem[]; title: 
         {items.length > 0 ? (
           <OutfitCollage items={items} />
         ) : (
-          <View style={styles.empty}>
+          <View style={[styles.empty, { minHeight }]}>
             <Art source={require('@/assets/images/art/hanger.svg')} style={styles.hanger} />
-            <AppText variant="subtitle">Pick a piece to begin</AppText>
+            <AppText variant="subtitle" style={styles.emptyText}>
+              Pick a piece to begin
+            </AppText>
             <AppText style={styles.emptyText}>Start with a top, or go straight for a dress.</AppText>
           </View>
         )}
@@ -68,12 +72,11 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.pistachio,
   },
   empty: {
-    aspectRatio: 1,
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.sm,
     padding: Spacing.md,
   },
   emptyText: { textAlign: 'center' },
-  hanger: { width: 120, height: 80 },
+  hanger: { width: 96, height: 64 },
 });

@@ -11,6 +11,7 @@ export function OutfitCollage({ items }: { items: ClothingItem[] }) {
 
   return (
     <View
+      accessible
       role="img"
       aria-label={`Outfit preview: ${items.map(({ name }) => name).join(', ')}`}
       style={[styles.board, { left }]}>

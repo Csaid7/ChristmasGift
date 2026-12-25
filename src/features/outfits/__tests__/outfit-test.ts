@@ -59,7 +59,8 @@ describe('conflictingSlots', () => {
 
 describe('removeItem', () => {
   it('empties one slot', () => {
-    expect(removeItem(separates, 'bottom')).toEqual({
+    // Strict, so a leftover empty key would fail: it would count as a piece when saving.
+    expect(removeItem(separates, 'bottom')).toStrictEqual({
       top: 'sample-striped-tee',
       shoes: 'sample-mary-janes',
     });

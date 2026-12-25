@@ -51,7 +51,7 @@ The two modes never mix. A demo result is worded as a sample ("From the sample c
 
 ### Saved
 - Name, save, view, reopen, edit and delete outfits.
-- Deleting asks for confirmation. Reopening an outfit asks first if it would replace unsaved work.
+- Deleting asks for confirmation. Reopening an outfit, or leaving an edit, asks first if unsaved work would be lost.
 - Saving an outfit requires a name (up to 40 characters) and at least one item.
 - In My closet, outfits survive a reload and sync between devices. Demo outfits last only until the app is closed or refreshed, and the app says so.
 

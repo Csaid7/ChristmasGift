@@ -130,10 +130,22 @@ describe('saved outfits', () => {
     expect(inSaved().queryByText('Coffee')).toBeNull();
   });
 
-  it('stops editing without changing the saved outfit', async () => {
+  it('stops editing at once when nothing changed', async () => {
     await press(inSaved(), 'Open Coffee');
-    await press(inBuild(), 'Remove Striped tee');
     await press(inBuild(), 'Stop editing');
+    expect(inBuild().getByRole('button', { name: 'Save outfit' })).toBeTruthy();
+  });
+
+  it('asks before discarding edits, and leaves the saved outfit alone', async () => {
+    await press(inSaved(), 'Open Coffee');
+    await press(inBuild(), 'Bow blouse, sample');
+    await press(inBuild(), 'Stop editing');
+    await press(screen, 'Keep editing');
+    expect(inBuild().getByLabelText('Outfit preview: Bow blouse')).toBeTruthy();
+
+    await press(inBuild(), 'Stop editing');
+    await press(screen, 'Discard changes');
+    expect(inBuild().getByText('Pick a piece to begin')).toBeTruthy();
     expect(inSaved().getByLabelText('Outfit preview: Striped tee')).toBeTruthy();
   });
 
@@ -146,7 +158,7 @@ describe('saved outfits', () => {
     expect(inBuild().getByLabelText('Outfit preview: Bow blouse')).toBeTruthy();
 
     await press(inSaved(), 'Open Coffee');
-    await press(screen, 'Open Coffee instead');
+    await press(screen, 'Open it instead');
     expect(router.navigate).toHaveBeenCalledWith('/build');
     expect(inBuild().getByLabelText('Outfit preview: Striped tee')).toBeTruthy();
   });
@@ -157,6 +169,13 @@ describe('saved outfits', () => {
     await press(inSaved(), 'Open Coffee');
     expect(router.navigate).toHaveBeenLastCalledWith('/build');
     expect(inBuild().getByLabelText('Outfit preview: Bow blouse')).toBeTruthy();
+  });
+
+  it('mentions unsaved changes when deleting the outfit being edited', async () => {
+    await press(inSaved(), 'Open Coffee');
+    await press(inBuild(), 'Bow blouse, sample');
+    await press(inSaved(), 'Delete Coffee');
+    expect(screen.getByText(/changes you haven’t saved/)).toBeTruthy();
   });
 
   it('deletes only after confirmation', async () => {
