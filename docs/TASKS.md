@@ -44,7 +44,7 @@ Deployment needs approval. See RELEASE.md.
 - [x] Vercel configuration, with all paths sent to `index.html`
 - [x] CI runs the production export and checks it
 - [x] Safari "Add to Home Screen" instructions
-- [ ] Independent review, with findings fixed
+- [x] Independent review, with findings fixed
 - [ ] Owner: protect `master` on GitHub
 - [ ] Owner: approve and run the first production deployment
 - [ ] Owner: device checks on a real iPhone and a Mac (list in RELEASE.md)

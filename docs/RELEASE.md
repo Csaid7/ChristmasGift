@@ -22,7 +22,7 @@ branch --> pull request --> GitHub Actions "check" --> merge to master --> Verce
 5. Press **Deploy**. This publishes the site.
 6. Open the production address and work through the checks below.
 
-From then on, every branch gets a preview link and every merge to `master` goes live. Previews may ask for a Vercel sign-in; the production address must not.
+From then on, every branch gets a preview link and every merge to `master` goes live (except after a rollback; see Updates). Previews may ask for a Vercel sign-in; the production address must not.
 
 Anyone with the production address can open the demo. It holds no private data, and it asks search engines not to list it.
 
@@ -50,11 +50,14 @@ Remove any older icon first. An icon points at the address it was added from, so
 ## Updates
 
 - Safari checks for a new `index.html` every time the app starts. Scripts, fonts and pictures have names based on their contents, so they can be cached for a year and never go stale.
-- An installed app can also stay in memory for days. When it is reopened, it compares itself with the live site. If there is a new version, it refreshes at once, or asks first if that would clear outfits.
+- An installed app can also stay in memory for days. When it is reopened, it compares itself with the live site. If its scripts or styles have changed, it refreshes at once, or asks first if that would clear outfits. Smaller changes, such as the page title, arrive the next time the app starts.
 - iOS keeps the icon and name from the day the app was added. To change those, remove it and add it again.
 - **There is no offline mode.** Opening the app needs a connection.
 
-To undo a bad release, open the project's deployments in Vercel and roll back to an earlier one. Then revert the change on `master`.
+To undo a bad release, use **Instant Rollback** in Vercel. The Hobby plan can return only to the previous deployment. Then:
+
+1. Revert the change on `master` through a pull request.
+2. **Promote the new deployment to production in Vercel.** A rollback turns automatic releases off, so until you do this, later merges will not go live.
 
 ## Checks on real devices
 

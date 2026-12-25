@@ -50,5 +50,5 @@
 
 ### 4. Verify and document
 - [x] Code checks, Expo Doctor, export; WebKit and Chrome at phone, tablet and desktop sizes; full Match → Build → Saved flow; a simulated new deployment
-- [ ] Independent review; fix the findings
+- [x] Independent review; fix the findings
 - [x] `docs/RELEASE.md`, TASKS.md, ARCHITECTURE.md, README.md

@@ -26,7 +26,16 @@ export function WelcomeScreen() {
       contentContainerStyle={[styles.content, isWide && styles.contentWide]}>
       {/* The clock and battery sit on the dark green panel. */}
       {isFocused && <StatusBar style="light" />}
-      <View style={[styles.panel, { paddingTop: safe('top', Spacing.md) }, isWide && styles.panelWide]}>
+      <View style={[
+          styles.panel,
+          {
+            paddingTop: safe('top', Spacing.md),
+            paddingLeft: safe('left', Spacing.sm),
+            // On wide windows the text is on the right-hand side instead.
+            paddingRight: isWide ? Spacing.sm : safe('right', Spacing.sm),
+          },
+          isWide && styles.panelWide,
+        ]}>
         <View style={{ height: sceneHeight }}>
           <ClothesRail />
         </View>
@@ -40,7 +49,12 @@ export function WelcomeScreen() {
         )}
       </View>
 
-      <View style={[styles.copy, isWide && styles.copyWide, { paddingBottom: safe('bottom', Spacing.lg) }]}>
+      <View style={[
+          styles.copy,
+          isWide && styles.copyWide,
+          { paddingBottom: safe('bottom', Spacing.lg) },
+          isWide && { paddingRight: safe('right', Spacing.xxl) },
+        ]}>
         <View style={styles.titleBox}>
           <Art source={require('@/assets/images/art/sparks.svg')} style={styles.sparks} />
           <AppText variant="title" style={styles.title}>
@@ -69,7 +83,6 @@ const styles = StyleSheet.create({
   contentWide: { flexDirection: 'row' },
   panel: {
     alignItems: 'center',
-    paddingHorizontal: Spacing.sm,
     paddingBottom: Spacing.xl,
     backgroundColor: Colors.forest,
   },

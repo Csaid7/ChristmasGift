@@ -11,6 +11,11 @@ it('is outdated once the live page uses different scripts', () => {
   expect(isOutdated(running, page('bbb'))).toBe(true);
 });
 
+it('is outdated when only the styles changed', () => {
+  const style = '/_expo/static/css/global-aaa.css';
+  expect(isOutdated([...running, style], page('aaa') + '<link href="/_expo/static/css/global-bbb.css">')).toBe(true);
+});
+
 it('ignores a page that is not this app, such as a Wi-Fi sign-in page', () => {
   expect(isOutdated(running, '<h1>Welcome to Hotel Wi-Fi</h1>')).toBe(false);
 });

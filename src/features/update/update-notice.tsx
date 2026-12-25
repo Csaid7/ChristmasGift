@@ -36,9 +36,13 @@ export function UpdateNotice({ check = checkLivePage, reload = reloadPage }: Upd
     return () => subscription.remove();
   }, []);
 
+  if (!asking) {
+    return null;
+  }
+  // Added only while asking: on web, that puts it in front of any dialog already open.
   return (
     <Dialog
-      visible={asking}
+      visible
       title="A new version is ready"
       message="Refreshing clears the outfits you’ve made in this demo. You can also finish first and refresh later."
       dismissLabel="Later"
@@ -48,14 +52,16 @@ export function UpdateNotice({ check = checkLivePage, reload = reloadPage }: Upd
   );
 }
 
-async function checkLivePage(): Promise<boolean> {
+export async function checkLivePage(): Promise<boolean> {
   if (__DEV__) {
     return false;
   }
   try {
     const response = await fetch('/', { cache: 'no-store' });
-    const scripts = [...document.querySelectorAll('script[src^="/_expo/"]')];
-    return response.ok && isOutdated(scripts.map((script) => script.getAttribute('src')!), await response.text());
+    const inUse = [...document.querySelectorAll('script[src^="/_expo/"], link[href^="/_expo/"]')].map(
+      (element) => (element.getAttribute('src') ?? element.getAttribute('href'))!
+    );
+    return response.ok && isOutdated(inUse, await response.text());
   } catch {
     // No connection. The next reopening checks again.
     return false;
