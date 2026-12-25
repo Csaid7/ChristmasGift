@@ -29,6 +29,7 @@
   },
   "devDependencies": {
     "@react-native/jest-preset": "0.88.2",
+    "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
@@ -39,7 +40,6 @@
   },
   "scripts": {
     "start": "expo start",
-    "reset-project": "node ./scripts/reset-project.js",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
@@ -55,7 +55,8 @@
   "jest": {
     "preset": "jest-expo",
     "moduleNameMapper": {
-      "\\.css$": "<rootDir>/jest/css-stub.js"
+      "\\.css$": "<rootDir>/jest/css-stub.js",
+      "^@/assets/(.*)$": "<rootDir>/assets/$1"
     }
   }
 }

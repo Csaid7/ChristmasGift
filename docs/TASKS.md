@@ -10,14 +10,14 @@ Work top to bottom. Each milestone gets one plan in `docs/superpowers/plans/`, a
 - [ ] First CI run passes on GitHub
 
 ## 2. Giftable preview (no accounts needed)
-- [ ] Theme: colors, fonts, spacing; light mode only
-- [ ] Welcome screen
-- [ ] Four tabs: Closet, Match, Build, Saved
-- [ ] Clothing types and sample closet, labeled "Demo" and "Sample"
-- [ ] Closet grid with categories and filters
-- [ ] Friendly placeholder screens for Match, Build and Saved
-- [ ] App name and icon; remove starter-template screens and assets
-- [ ] Check on a phone-sized screen
+- [x] Theme: colors, fonts, spacing; light mode only
+- [x] Welcome screen
+- [x] Four tabs: Closet, Match, Build, Saved
+- [x] Clothing types and sample closet, labeled "Demo" and "Sample"
+- [x] Closet grid with categories and filters
+- [x] Friendly placeholder screens for Match, Build and Saved
+- [x] App name and icon; remove starter-template screens and assets
+- [x] Check on a phone-sized screen
 
 ## 3. Demo Build and Saved
 - [ ] Slot rules (test first)

@@ -1,65 +1,43 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
-
-import '@/global.css';
-
-import { Platform } from 'react-native';
-
+/** Design tokens. See docs/DESIGN.md for how each color may be used. */
 export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
+  forest: '#244638',
+  sage: '#8FA68E',
+  pistachio: '#DDE8D5',
+  cream: '#FAF6ED',
+  pink: '#E9B9BD',
+  charcoal: '#242822',
+  /** Slightly lighter than cream, for cards and controls. */
+  paper: '#FFFDF8',
+  /** Secondary text. Readable on cream, paper and pistachio. */
+  muted: '#535C4E',
+  /** Quiet borders. */
+  line: '#D5DBC9',
+  /** Behind dialogs. */
+  scrim: 'rgba(36, 40, 34, 0.55)',
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
-
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
-
-export const Spacing = {
-  half: 2,
-  one: 4,
-  two: 8,
-  three: 16,
-  four: 24,
-  five: 32,
-  six: 64,
+export const Fonts = {
+  display: 'DMSerifDisplay',
+  hand: 'ShadowsIntoLightTwo',
+  body: 'DMSans',
+  medium: 'DMSans-Medium',
+  semibold: 'DMSans-SemiBold',
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+/** Passed to `useFonts` once, in the root layout. */
+export const FontFiles = {
+  [Fonts.display]: require('@/assets/fonts/DMSerifDisplay_400Regular.ttf'),
+  [Fonts.hand]: require('@/assets/fonts/ShadowsIntoLightTwo_400Regular.ttf'),
+  [Fonts.body]: require('@/assets/fonts/DMSans_400Regular.ttf'),
+  [Fonts.medium]: require('@/assets/fonts/DMSans_500Medium.ttf'),
+  [Fonts.semibold]: require('@/assets/fonts/DMSans_600SemiBold.ttf'),
+};
+
+export const Spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48 } as const;
+export const Radius = { sm: 8, md: 14, lg: 22, pill: 999 } as const;
+
+export const MaxContentWidth = 960;
+/** At this width and above, layouts have room for a side tab bar and two columns. */
+export const WideBreakpoint = 900;
+/** Minimum size of anything tappable. */
+export const TouchTarget = 44;

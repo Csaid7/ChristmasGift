@@ -40,6 +40,9 @@ yarn-error.*
 
 example
 
+# design inspiration made by other people; for local use only
+docs/references/
+
 # generated native folders
 /ios
 /android
