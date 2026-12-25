@@ -7,7 +7,7 @@ Work top to bottom. Each milestone gets one plan in `docs/superpowers/plans/`, a
 - [x] Environment-file rules and `.env.example`
 - [x] Linting, type checking, tests and a CI workflow
 - [x] Single-page web output
-- [ ] Foundation pull request open, CI passing, merged
+- [x] Foundation pull request open, CI passing, merged
 
 ## 2. Giftable preview (no accounts needed)
 - [x] Theme: colors, fonts, spacing; light mode only
@@ -27,20 +27,27 @@ Work top to bottom. Each milestone gets one plan in `docs/superpowers/plans/`, a
 - [x] Independent review, with findings fixed
 
 ## 4. Demo inspiration matching
-- [ ] Bundled sample inspiration images (original art)
-- [ ] `InspirationAnalyzer` interface with the mock
-- [ ] Attribute validation and matching logic (test first)
-- [ ] Results, including missing pieces
-- [ ] Send matches to Build
-- [ ] The app says plainly that the analysis is simulated
+- [x] Bundled sample inspiration images (original art)
+- [x] `InspirationAnalyzer` interface with the mock
+- [x] Attribute validation and matching logic (test first)
+- [x] Results, including missing pieces
+- [x] Send matches to Build
+- [x] The app says plainly that the analysis is simulated
+- [x] Check at 360, 375, 390, 430 and 1280px, with a keyboard and with enlarged text
+- [x] Independent review, with findings fixed
 
 ## Initial Christmas release: installable iPhone web app
-Starts after milestone 4. Deployment needs approval. See "Delivery" in ARCHITECTURE.md.
-- [ ] Web app manifest, home-screen icons, standalone display and iOS metadata
-- [ ] Safe areas, touch targets, scrolling and keyboard checked on a real iPhone
-- [ ] Caching and updates: a new deployment reaches an installed app
-- [ ] Vercel deployment over HTTPS, with all paths sent to `index.html`
-- [ ] Short Safari "Add to Home Screen" instructions
+Deployment needs approval. See RELEASE.md.
+- [x] Fix the layout: safe areas, long pages, overscroll, keyboard, 44px side tabs
+- [x] Web app manifest, home-screen icons, standalone display and iOS metadata
+- [x] Caching and updates: a new version reaches an app that is already open (tested with a simulated deployment)
+- [x] Vercel configuration, with all paths sent to `index.html`
+- [x] CI runs the production export and checks it
+- [x] Safari "Add to Home Screen" instructions
+- [x] Independent review, with findings fixed
+- [ ] Owner: protect `master` on GitHub
+- [ ] Owner: approve and run the first production deployment
+- [ ] Owner: device checks on a real iPhone and a Mac (list in RELEASE.md)
 
 ## 5. Private closet
 Needs approval to create a Supabase project.

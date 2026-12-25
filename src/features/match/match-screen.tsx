@@ -1,43 +1,68 @@
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { PlaceholderScreen } from '@/components/placeholder-screen';
-import { TapedCard } from '@/components/taped-card';
 import { AppText } from '@/components/ui/app-text';
-import { Art } from '@/components/ui/art';
-import { Colors } from '@/constants/theme';
+import { Screen } from '@/components/ui/screen';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { Tag } from '@/components/ui/tag';
+import { Colors, Radius, Spacing } from '@/constants/theme';
 
-export function MatchScreen() {
+import type { InspirationAnalyzer, InspirationImage } from './analyzer';
+import { INSPIRATION_IMAGES } from './inspiration-images';
+import { LookPicker } from './look-picker';
+import { LookResults } from './look-results';
+import { mockAnalyzer } from './mock-analyzer';
+
+export function MatchScreen({ analyzer = mockAnalyzer }: { analyzer?: InspirationAnalyzer }) {
+  const [look, setLook] = useState<InspirationImage | null>(null);
+  const title = useRef<ComponentRef<typeof View>>(null);
+  const hasMoved = useRef(false);
+
+  useEffect(() => {
+    // The pressed button is gone after each move, so keyboard focus starts again from the title.
+    if (hasMoved.current) {
+      title.current?.focus();
+    }
+  }, [look]);
+
+  const show = (next: InspirationImage | null) => {
+    hasMoved.current = true;
+    setLook(next);
+  };
+
   return (
-    <PlaceholderScreen
-      title="Match"
-      accent="Found a look you love?"
-      message="Soon you’ll add an inspiration photo and see which of your own clothes get you there, plus anything that’s missing.">
-      <View aria-hidden style={styles.scene}>
-        <TapedCard style={styles.card}>
-          <View style={styles.photo}>
-            <Art source={require('@/assets/images/samples/bow-blouse.svg')} style={styles.blouse} />
-            <Art source={require('@/assets/images/samples/plaid-skirt.svg')} style={styles.skirt} />
-            <Art source={require('@/assets/images/samples/tall-boots.svg')} style={styles.boots} />
-            <Art source={require('@/assets/images/samples/forest-beret.svg')} style={styles.beret} />
-          </View>
-          <AppText variant="hand" style={styles.caption}>
-            sample inspiration
+    // The key returns to the top for each look.
+    <Screen key={look?.id ?? 'picker'}>
+        <ScreenHeader title="Match" accent="Found a look you love?" titleRef={title} />
+        <View style={styles.notice}>
+          <Tag label="Simulated AI" />
+          <AppText variant="caption" style={styles.noticeText}>
+            There’s no real AI in this demo. Each picture has a prepared answer, matched with sample clothes.
           </AppText>
-        </TapedCard>
-        <Art source={require('@/assets/images/art/sparks.svg')} style={styles.sparks} />
-      </View>
-    </PlaceholderScreen>
+        </View>
+        {look ? (
+          <LookResults
+            look={look}
+            analyzer={analyzer}
+            // The retry button disappears too.
+            onRetry={() => title.current?.focus()}
+            onLeave={() => show(null)}
+          />
+        ) : (
+          <LookPicker looks={INSPIRATION_IMAGES} onPick={show} />
+        )}
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  scene: { alignItems: 'center', paddingVertical: 12 },
-  card: { width: 236, transform: [{ rotate: '-3deg' }] },
-  photo: { height: 236, backgroundColor: Colors.pistachio },
-  blouse: { position: 'absolute', left: 6, top: 4, width: 116, height: 139 },
-  skirt: { position: 'absolute', left: 12, top: 100, width: 112, height: 134 },
-  boots: { position: 'absolute', right: 2, bottom: 6, width: 100, height: 120 },
-  beret: { position: 'absolute', right: 8, top: 0, width: 86, height: 104 },
-  caption: { textAlign: 'center', paddingTop: 6 },
-  sparks: { position: 'absolute', left: '50%', marginLeft: 118, top: 0, width: 34, height: 34 },
+  notice: {
+    gap: 6,
+    marginHorizontal: Spacing.md,
+    marginBottom: Spacing.md,
+    padding: 12,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.pistachio,
+  },
+  noticeText: { color: Colors.charcoal },
 });

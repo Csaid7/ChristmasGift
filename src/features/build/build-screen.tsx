@@ -1,48 +1,64 @@
-import { router } from 'expo-router';
-import { type ComponentRef, useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, type TextInput, useWindowDimensions, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { router, useIsFocused } from 'expo-router';
+import { type ComponentRef, type Ref, useEffect, useRef, useState } from 'react';
+import { StyleSheet, type TextInput, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
+import { Screen, stickyColumn } from '@/components/ui/screen';
 import { ScreenHeader } from '@/components/ui/screen-header';
-import { Colors, MaxContentWidth, Spacing, WideBreakpoint } from '@/constants/theme';
+import { Spacing, WideBreakpoint } from '@/constants/theme';
 import { SAMPLE_CLOSET } from '@/features/closet/sample-closet';
 import { itemsInOutfit, outfitErrors } from '@/features/outfits/outfit';
 import { useOutfits } from '@/features/outfits/outfits-context';
-import { hasUnsavedChanges, isEditing } from '@/features/outfits/outfits-reducer';
+import { hasUnsavedChanges, INITIAL_OUTFITS, isEditing } from '@/features/outfits/outfits-reducer';
 
 import { NameField } from './name-field';
 import { OutfitPreview } from './outfit-preview';
 import { PiecePicker } from './piece-picker';
 
+/** Long enough to outlast the second half of a double tap. */
+const SETTLE_MS = 400;
+
 export function BuildScreen() {
-  const { state } = useOutfits();
-  const [cleared, setCleared] = useState(false);
-  // A new key gives each outfit a fresh builder: scrolled to the top, with no old messages.
+  const draftId = useOutfits().state.draft.id;
+  const isFocused = useIsFocused();
+  const title = useRef<ComponentRef<typeof View>>(null);
+  const shownDraft = useRef(INITIAL_OUTFITS.draft.id);
+  // Not settled when the screen first opens with pieces sent from Match.
+  const [settled, setSettled] = useState(draftId === INITIAL_OUTFITS.draft.id);
+
+  useEffect(() => {
+    // The button that brought this outfit here is gone, so keyboard focus starts from the title.
+    if (isFocused && shownDraft.current !== draftId) {
+      shownDraft.current = draftId;
+      title.current?.focus();
+    }
+  }, [isFocused, draftId]);
+
+  useEffect(() => {
+    if (!isFocused) {
+      return;
+    }
+    const timer = setTimeout(() => setSettled(true), SETTLE_MS);
+    return () => {
+      clearTimeout(timer);
+      setSettled(false);
+    };
+  }, [isFocused]);
+
   return (
-    <Builder
-      key={state.draft.id}
-      focusTitle={cleared}
-      onSaved={() => setCleared(false)}
-      onCleared={() => setCleared(true)}
-    />
+    <View style={[styles.screen, { pointerEvents: settled ? 'auto' : 'none' }]}>
+      {/* A new key gives each outfit a fresh builder: scrolled to the top, with no old messages. */}
+      <Builder key={draftId} titleRef={title} />
+    </View>
   );
 }
 
-type BuilderProps = {
-  /** After clearing, the pressed button is gone, so keyboard focus starts from the title. */
-  focusTitle: boolean;
-  onSaved: () => void;
-  onCleared: () => void;
-};
-
-function Builder({ focusTitle, onSaved, onCleared }: BuilderProps) {
+function Builder({ titleRef }: { titleRef: Ref<ComponentRef<typeof View>> }) {
   const { state, dispatch } = useOutfits();
   const [triedToSave, setTriedToSave] = useState(false);
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
-  const title = useRef<ComponentRef<typeof View>>(null);
   const nameInput = useRef<ComponentRef<typeof TextInput>>(null);
   const isWide = useWindowDimensions().width >= WideBreakpoint;
 
@@ -52,16 +68,7 @@ function Builder({ focusTitle, onSaved, onCleared }: BuilderProps) {
   const items = itemsInOutfit(draft.slots, SAMPLE_CLOSET);
   const errors = outfitErrors(draft);
 
-  useEffect(() => {
-    if (focusTitle) {
-      title.current?.focus();
-    }
-  }, [focusTitle]);
-
-  const clear = () => {
-    dispatch({ type: 'clear' });
-    onCleared();
-  };
+  const clear = () => dispatch({ type: 'clear' });
 
   const save = () => {
     if (errors.items || errors.name) {
@@ -72,20 +79,16 @@ function Builder({ focusTitle, onSaved, onCleared }: BuilderProps) {
       return;
     }
     dispatch({ type: 'save' });
-    onSaved();
     router.navigate('/saved');
   };
 
   return (
-    <SafeAreaView edges={['top']} style={styles.screen}>
-      <ScrollView
-        automaticallyAdjustKeyboardInsets
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.content}>
-        <ScreenHeader title="Build" accent="Mix, swap, repeat" titleRef={title} />
+    <>
+      <Screen automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+        <ScreenHeader title="Build" accent="Mix, swap, repeat" titleRef={titleRef} />
 
         <View style={isWide && styles.columns}>
-          <View style={isWide && styles.previewColumn}>
+          <View style={isWide && [styles.previewColumn, stickyColumn]}>
             <OutfitPreview items={items} title={editing ? 'Editing a saved outfit' : 'Today’s outfit'} />
           </View>
 
@@ -120,7 +123,7 @@ function Builder({ focusTitle, onSaved, onCleared }: BuilderProps) {
             </View>
           </View>
         </View>
-      </ScrollView>
+      </Screen>
 
       <Dialog
         visible={confirmingDiscard}
@@ -130,13 +133,12 @@ function Builder({ focusTitle, onSaved, onCleared }: BuilderProps) {
         onDismiss={() => setConfirmingDiscard(false)}
         confirm={{ label: 'Discard changes', onPress: clear }}
       />
-    </SafeAreaView>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.cream },
-  content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', paddingBottom: Spacing.xl },
+  screen: { flex: 1 },
   columns: { flexDirection: 'row', alignItems: 'flex-start' },
   previewColumn: { flex: 1 },
   controlsColumn: { flex: 1 },

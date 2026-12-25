@@ -5,10 +5,12 @@ import { Art } from '@/components/ui/art';
 import { Colors, Radius, Spacing, WideBreakpoint } from '@/constants/theme';
 import type { ClothingItem } from '@/features/closet/types';
 import { OutfitCollage } from '@/features/outfits/outfit-collage';
+import { useAppHeight } from '@/hooks/use-app-height';
 
 /** The outfit on a wardrobe-computer screen. */
 export function OutfitPreview({ items, title }: { items: ClothingItem[]; title: string }) {
-  const { width, height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
+  const height = useAppHeight();
   // On phones, stay short enough that the clothes below are in view.
   const maxWidth = width >= WideBreakpoint ? 430 : Math.min(430, Math.max(240, height * 0.4));
   // Square, like the collage, but free to grow when the text needs more room.

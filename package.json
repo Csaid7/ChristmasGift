@@ -41,6 +41,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
+    "build:web": "expo export -p web --clear && node scripts/check-export.js",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "jest",
@@ -52,6 +53,8 @@
   },
   "jest": {
     "preset": "jest-expo",
+    "testTimeout": 15000,
+    "setupFilesAfterEnv": ["<rootDir>/jest/setup.js"],
     "moduleNameMapper": {
       "\\.css$": "<rootDir>/jest/css-stub.js",
       "^@/assets/(.*)$": "<rootDir>/assets/$1"

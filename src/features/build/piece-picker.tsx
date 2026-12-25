@@ -1,15 +1,15 @@
 import { type ComponentRef, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
 import { ToggleButton } from '@/components/ui/toggle-button';
-import { Colors, Radius, Spacing, TouchTarget } from '@/constants/theme';
+import { Colors, Radius, Spacing, TouchTarget, WideBreakpoint } from '@/constants/theme';
 import { CATEGORY_LABELS } from '@/features/closet/category-picker';
 import { CategoryTile } from '@/features/closet/category-tile';
 import { ClothingCard } from '@/features/closet/clothing-card';
 import { CATEGORIES, type Category, type ClothingItem } from '@/features/closet/types';
-import { conflictingSlots, itemsInOutfit, type OutfitSlots } from '@/features/outfits/outfit';
+import { conflictHint, itemsInOutfit, type OutfitSlots } from '@/features/outfits/outfit';
 
 type PiecePickerProps = {
   slots: OutfitSlots;
@@ -21,11 +21,13 @@ type PiecePickerProps = {
 /** Choose a slot, then the piece that goes in it. */
 export function PiecePicker({ slots, closet, onPlace, onRemove }: PiecePickerProps) {
   const [slot, setSlot] = useState<Category>('top');
+  const { width } = useWindowDimensions();
+  // Between phone and desktop there is one wide column, where three across would be huge.
+  const columns = width >= 600 && width < WideBreakpoint ? 5 : 3;
   const selectedTile = useRef<ComponentRef<typeof View>>(null);
   const chosen = itemsInOutfit(slots, closet);
   const current = chosen.find(({ category }) => category === slot);
-  const conflicts = conflictingSlots(slots, slot);
-  const replaced = chosen.filter(({ category }) => conflicts.includes(category));
+  const hint = conflictHint(slots, slot, closet);
 
   return (
     <View style={styles.picker}>
@@ -69,11 +71,7 @@ export function PiecePicker({ slots, closet, onPlace, onRemove }: PiecePickerPro
         )}
       </View>
 
-      {replaced.length > 0 && (
-        <AppText style={styles.hint}>
-          {`Choosing a ${slot} will take off the ${replaced.map(({ name }) => name).join(' and ')}.`}
-        </AppText>
-      )}
+      {hint && <AppText style={styles.hint}>{hint}</AppText>}
 
       <View role="group" aria-label={CATEGORY_LABELS[slot]} style={styles.grid}>
         {closet
@@ -86,7 +84,10 @@ export function PiecePicker({ slots, closet, onPlace, onRemove }: PiecePickerPro
                 selected={selected}
                 aria-label={item.source === 'sample' ? `${item.name}, sample` : item.name}
                 onPress={() => (selected ? onRemove(slot) : onPlace(item))}
-                style={({ pressed }) => [styles.cell, selected && styles.cellSelected, pressed && styles.pressed]}>
+                style={({ pressed }) => [
+                  styles.cell,
+                  { width: `${100 / columns}%` },
+                  selected && styles.cellSelected, pressed && styles.pressed]}>
                 <ClothingCard item={item} />
                 {selected && (
                   <View style={styles.check}>
@@ -117,7 +118,6 @@ const styles = StyleSheet.create({
   hint: { paddingHorizontal: Spacing.md },
   grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 11 },
   cell: {
-    width: `${100 / 3}%`,
     padding: 3,
     paddingBottom: Spacing.sm,
     borderWidth: 2,

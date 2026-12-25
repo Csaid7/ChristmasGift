@@ -1,9 +1,9 @@
 import { Tabs } from 'expo-router';
 import { useWindowDimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/ui/icon';
 import { Colors, Fonts, WideBreakpoint } from '@/constants/theme';
+import { useSafeArea } from '@/hooks/use-safe-area';
 
 const tabs = [
   { name: 'closet', title: 'Closet' },
@@ -15,7 +15,7 @@ const tabs = [
 export default function TabsLayout() {
   const { width, fontScale } = useWindowDimensions();
   const isWide = width >= WideBreakpoint;
-  const insets = useSafeAreaInsets();
+  const safe = useSafeArea();
 
   return (
     <Tabs
@@ -26,11 +26,25 @@ export default function TabsLayout() {
         tabBarActiveTintColor: Colors.forest,
         tabBarInactiveTintColor: Colors.muted,
         tabBarActiveBackgroundColor: isWide ? Colors.pistachio : undefined,
-        tabBarLabelStyle: { fontFamily: Fonts.semibold, fontSize: isWide ? 15 : 12 },
+        tabBarLabelStyle: { fontFamily: Fonts.semibold, fontSize: isWide ? 15 : 12, ...(isWide && { lineHeight: 34 }) },
         tabBarItemStyle: { minHeight: 48 },
         tabBarStyle: [
           { backgroundColor: Colors.paper, borderColor: Colors.line },
-          isWide ? { minWidth: 200, width: 200 } : { height: 46 + 16 * fontScale + insets.bottom, paddingTop: 4 },
+          isWide
+            ? {
+                minWidth: 200,
+                width: safe('left', 200),
+                paddingTop: safe('top', 15),
+                paddingBottom: safe('bottom', 15),
+                paddingStart: safe('left', 15),
+              }
+            : {
+                height: safe('bottom', 46 + 16 * fontScale),
+                paddingTop: 4,
+                paddingBottom: safe('bottom'),
+                paddingLeft: safe('left'),
+                paddingRight: safe('right'),
+              },
         ],
       }}>
       {tabs.map(({ name, title }) => (

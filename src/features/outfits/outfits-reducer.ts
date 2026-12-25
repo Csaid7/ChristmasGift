@@ -16,6 +16,8 @@ export type OutfitsAction =
   | { type: 'remove'; slot: Category }
   | { type: 'rename'; name: string }
   | { type: 'clear' }
+  /** Begins a new outfit with these items, such as the ones chosen in Match. */
+  | { type: 'start'; items: ClothingItem[] }
   | { type: 'save' }
   | { type: 'open'; id: string }
   | { type: 'delete'; id: string };
@@ -41,6 +43,10 @@ export function outfitsReducer(state: OutfitsState, action: OutfitsAction): Outf
       return { ...state, draft: { ...draft, name: action.name } };
     case 'clear':
       return startNew(state);
+    case 'start': {
+      const fresh = startNew(state);
+      return { ...fresh, draft: { ...fresh.draft, slots: action.items.reduce(placeItem, {}) } };
+    }
     case 'save': {
       if (Object.keys(outfitErrors(draft)).length > 0) {
         return state;

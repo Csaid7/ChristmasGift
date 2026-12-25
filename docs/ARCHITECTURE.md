@@ -88,7 +88,7 @@ interface InspirationAnalyzer {
 - **Mock:** a fixed response for each bundled sample inspiration image, for development, tests and demo mode. No network, key or cost. It is never used on an uploaded photo or in My closet, because its answers would be made up.
 - **Remote:** calls our Edge Function. Provider-specific code (Gemini or another) stays inside that function and returns the same `ClothingAttributes`.
 
-AI output is untrusted input. We validate it against our own list of categories, types, colors, patterns and styles before use. Inspiration images are analyzed and not stored.
+AI output is untrusted input. Screens call `analyzeInspiration`, which runs any analyzer and validates the answer against our own lists of categories, types, colors, patterns and styles. An attribute the analyzer cannot tell is `null`. Any other value outside the lists rejects the whole answer, and the app offers a retry. Inspiration images are analyzed and not stored.
 
 **Privacy gate:** the remote analyzer stays off until we have verified the provider's terms and pricing and the owner has approved it. Gemini's unpaid tier is ruled out for personal photos: its terms allow product-improvement use and human review.
 
@@ -101,9 +101,17 @@ A pure function takes attributes and a closet, and returns results. It knows not
 3. 75 or more is a strong match; 50 to 74 is an alternative; if nothing reaches 50, the piece is missing.
 4. Break ties by item ID, so results are repeatable.
 
+The flow is: picture → analyzer → validated attributes → matcher → results → Build. The best strong match for each piece starts selected; alternatives are the user's choice. The selection follows the same slot rules as any outfit, and Build receives it through the `start` action.
+
 ## Delivery
 
-The first release is an installable web app for iPhone, hosted on Vercel over HTTPS. It is planned for after milestone 4 and is not built yet. It needs a manifest, home-screen icons, standalone display, safe-area handling and an update approach that never leaves her on an old version. Adding it must not break native builds.
+The first release is an installable web app for iPhone, built for Vercel. `docs/RELEASE.md` covers the pipeline, installation and updates.
+
+- **Layout:** every tab uses `Screen` (`src/components/ui/screen.tsx`). Only its content scrolls; the navigation sits outside it.
+- **Safe areas:** use `useSafeArea`, never the library's insets directly. Expo Router reports zero insets on web, so web needs CSS `env()` values.
+- **Heights:** use `useAppHeight` for sizing. On web, `useWindowDimensions().height` shrinks when the iPhone keyboard opens.
+- **Installing:** `public/manifest.json`, the icons and the iOS tags in `public/index.html`. Native builds ignore them.
+- **Updating:** `src/features/update/` compares the running scripts with the live page when the app is reopened. It never clears outfits without asking.
 
 ## Decisions
 
@@ -114,5 +122,7 @@ The first release is an installable web app for iPhone, hosted on Vercel over HT
 | Code scores matches, not AI | Repeatable, testable and cannot invent clothing | Less flexible than an AI's judgment |
 | Demo outfits in memory | Simple, and nothing is stored | A refresh loses them, so the app says so |
 | Installable web app first | Opens from her home screen without the App Store | Fewer device features than a native app |
+| No service worker | The usual reason installed apps get stuck on old versions | No offline use |
+| One script for the whole web app (`asyncRoutes` off) | Separate tab files vanish on each deployment, which would break an app left open | About 85 KB more to load at the start |
 | Samples in code | Cannot be mistaken for owned rows | Changing samples needs a new release |
 | ESLint 9, not 10 | Plugins used by Expo's config do not list support for 10 | Revisit when Expo updates |

@@ -1,6 +1,14 @@
 html,
 body {
   background-color: #faf6ed;
+  /* Pulling past the end must not drag the whole app, navigation included. */
+  overscroll-behavior: none;
+}
+
+body {
+  /* No accidental double-tap zoom. Pinching to zoom still works. */
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
 }
 
 :focus-visible {
