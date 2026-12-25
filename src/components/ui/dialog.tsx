@@ -5,15 +5,18 @@ import { Colors, Radius, Spacing } from '@/constants/theme';
 import { AppText } from './app-text';
 import { Button } from './button';
 
-type NoticeDialogProps = {
+type DialogProps = {
   visible: boolean;
   title: string;
   message: string;
   dismissLabel: string;
   onDismiss: () => void;
+  /** Turns the notice into a question. */
+  confirm?: { label: string; onPress: () => void };
 };
 
-export function NoticeDialog({ visible, title, message, dismissLabel, onDismiss }: NoticeDialogProps) {
+/** A message to dismiss or, with `confirm`, a choice to make. */
+export function Dialog({ visible, title, message, dismissLabel, onDismiss, confirm }: DialogProps) {
   return (
     <Modal visible={visible} transparent aria-label={title} onRequestClose={onDismiss}>
       <View style={styles.scrim}>
@@ -22,7 +25,14 @@ export function NoticeDialog({ visible, title, message, dismissLabel, onDismiss 
             {title}
           </AppText>
           <AppText style={styles.message}>{message}</AppText>
-          <Button label={dismissLabel} onPress={onDismiss} />
+          <View style={styles.actions}>
+            {confirm && <Button {...confirm} />}
+            <Button
+              label={dismissLabel}
+              onPress={onDismiss}
+              variant={confirm ? 'secondary' : 'primary'}
+            />
+          </View>
         </ScrollView>
       </View>
     </Modal>
@@ -46,4 +56,5 @@ const styles = StyleSheet.create({
   },
   content: { padding: Spacing.lg },
   message: { marginTop: 12, marginBottom: Spacing.lg },
+  actions: { gap: 12 },
 });

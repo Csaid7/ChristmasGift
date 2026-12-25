@@ -4,8 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
+import { Dialog } from '@/components/ui/dialog';
 import { Icon } from '@/components/ui/icon';
-import { NoticeDialog } from '@/components/ui/notice-dialog';
 import { ScreenHeader } from '@/components/ui/screen-header';
 import { Colors, MaxContentWidth, Radius, Spacing, WideBreakpoint } from '@/constants/theme';
 
@@ -78,7 +78,7 @@ export function ClosetScreen() {
         </Pressable>
       </View>
 
-      <NoticeDialog
+      <Dialog
         visible={showAddNotice}
         title="Your own clothes are coming soon"
         message="Adding photos isn't ready yet. For now, this closet is filled with sample clothes so you can look around. Your own pieces will get a private closet."

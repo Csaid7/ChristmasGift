@@ -1,57 +1,138 @@
-import { StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { PlaceholderScreen } from '@/components/placeholder-screen';
 import { TapedCard } from '@/components/taped-card';
 import { AppText } from '@/components/ui/app-text';
 import { Art } from '@/components/ui/art';
-import { Colors } from '@/constants/theme';
+import { Button } from '@/components/ui/button';
+import { Dialog } from '@/components/ui/dialog';
+import { ScreenHeader } from '@/components/ui/screen-header';
+import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
+import type { Outfit } from '@/features/outfits/outfit';
+import { useOutfits } from '@/features/outfits/outfits-context';
+import { hasUnsavedChanges } from '@/features/outfits/outfits-reducer';
+
+import { LookbookCard } from './lookbook-card';
+
+type Question = { about: 'delete' | 'replace'; outfit: Outfit };
 
 export function SavedScreen() {
+  const { state, dispatch } = useOutfits();
+  const [question, setQuestion] = useState<Question | null>(null);
+  const { width } = useWindowDimensions();
+  const columns = width >= 600 ? 3 : 2;
+
+  const open = ({ id }: Outfit) => {
+    dispatch({ type: 'open', id });
+    router.navigate('/build');
+  };
+
+  const requestOpen = (outfit: Outfit) => {
+    if (outfit.id === state.draft.id) {
+      // Already in the builder: go back to it and keep any changes.
+      router.navigate('/build');
+    } else if (hasUnsavedChanges(state)) {
+      setQuestion({ about: 'replace', outfit });
+    } else {
+      open(outfit);
+    }
+  };
+
   return (
-    <PlaceholderScreen
-      title="Saved"
-      accent="Keep the good ones"
-      message="Soon your favorite outfits will live here with names you choose, ready for the next time you need them.">
-      <View aria-hidden style={styles.scene}>
-        <TapedCard style={styles.left}>
-          <View style={styles.photo}>
-            <Art source={require('@/assets/images/samples/striped-tee.svg')} style={styles.upper} />
-            <Art source={require('@/assets/images/samples/wide-jeans.svg')} style={styles.lower} />
+    <SafeAreaView edges={['top']} style={styles.screen}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <ScreenHeader title="Saved" accent="Keep the good ones" />
+
+        {state.saved.length > 0 ? (
+          <>
+            <AppText variant="caption" style={styles.note}>
+              Demo outfits use sample clothes. They stay until you close or refresh the app.
+            </AppText>
+            <View role="list" style={styles.lookbook}>
+              {state.saved.map((outfit, index) => (
+                <View key={outfit.id} role="listitem" style={[styles.cell, { width: `${100 / columns}%` }]}>
+                  <LookbookCard
+                    outfit={outfit}
+                    tilt={index % 2 === 0 ? 'left' : 'right'}
+                    onOpen={() => requestOpen(outfit)}
+                    onDelete={() => setQuestion({ about: 'delete', outfit })}
+                  />
+                </View>
+              ))}
+            </View>
+          </>
+        ) : (
+          <View style={styles.empty}>
+            <TapedCard style={styles.emptyCard}>
+              <View style={styles.emptyPhoto}>
+                <Art source={require('@/assets/images/art/hanger.svg')} style={styles.hanger} />
+              </View>
+              <AppText variant="hand" style={styles.emptyCaption}>
+                Your first look
+              </AppText>
+            </TapedCard>
+            <AppText variant="subtitle">Your lookbook is waiting</AppText>
+            <AppText style={styles.emptyText}>
+              Put an outfit together from the sample clothes, give it a name, and it will be taped in here.
+            </AppText>
+            <Button label="Build an outfit" icon="arrow" onPress={() => router.navigate('/build')} />
           </View>
-          <AppText variant="hand" style={styles.caption}>
-            Sunday coffee
-          </AppText>
-          <AppText variant="caption" style={styles.sample}>
-            Sample outfit
-          </AppText>
-        </TapedCard>
-        <TapedCard style={styles.right}>
-          <View style={[styles.photo, styles.photoPink]}>
-            <Art source={require('@/assets/images/samples/velvet-party-dress.svg')} style={styles.dress} />
-            <Art source={require('@/assets/images/samples/pearl-necklace.svg')} style={styles.pearls} />
-          </View>
-          <AppText variant="hand" style={styles.caption}>
-            Holiday party
-          </AppText>
-          <AppText variant="caption" style={styles.sample}>
-            Sample outfit
-          </AppText>
-        </TapedCard>
-      </View>
-    </PlaceholderScreen>
+        )}
+      </ScrollView>
+
+      {question?.about === 'delete' && (
+        <Dialog
+          visible
+          title={`Delete “${question.outfit.name}”?`}
+          message="This takes the outfit out of your lookbook. The clothes stay in the closet."
+          dismissLabel="Keep it"
+          onDismiss={() => setQuestion(null)}
+          confirm={{
+            label: 'Delete outfit',
+            onPress: () => {
+              dispatch({ type: 'delete', id: question.outfit.id });
+              setQuestion(null);
+            },
+          }}
+        />
+      )}
+      {question?.about === 'replace' && (
+        <Dialog
+          visible
+          title="You have an unsaved outfit"
+          message={`Opening “${question.outfit.name}” will replace what you’re building now.`}
+          dismissLabel="Keep building"
+          onDismiss={() => setQuestion(null)}
+          confirm={{
+            label: `Open ${question.outfit.name} instead`,
+            onPress: () => {
+              setQuestion(null);
+              open(question.outfit);
+            },
+          }}
+        />
+      )}
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  scene: { flexDirection: 'row', justifyContent: 'center', gap: 14, paddingVertical: 16 },
-  left: { flex: 1, maxWidth: 190, transform: [{ rotate: '-3deg' }] },
-  right: { flex: 1, maxWidth: 190, marginTop: 22, transform: [{ rotate: '2.5deg' }] },
-  photo: { height: 200, overflow: 'hidden', backgroundColor: Colors.pistachio },
-  photoPink: { backgroundColor: Colors.blush },
-  upper: { position: 'absolute', left: '3%', top: 2, width: '66%', height: 118 },
-  lower: { position: 'absolute', right: '1%', bottom: 4, width: '62%', height: 122 },
-  dress: { position: 'absolute', left: '2%', bottom: 4, width: '80%', height: 168 },
-  pearls: { position: 'absolute', right: '3%', top: 4, width: '34%', height: 72 },
-  sample: { textAlign: 'center' },
-  caption: { fontSize: 18, lineHeight: 26, textAlign: 'center', paddingTop: 6 },
+  screen: { flex: 1, backgroundColor: Colors.cream },
+  content: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', paddingBottom: Spacing.xl },
+  note: { paddingHorizontal: Spacing.md },
+  lookbook: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: Spacing.sm, paddingTop: Spacing.lg },
+  cell: { paddingHorizontal: Spacing.sm, paddingBottom: Spacing.xl },
+  empty: { alignItems: 'center', gap: Spacing.md, padding: Spacing.lg },
+  emptyCard: { width: 200, marginBottom: Spacing.sm, transform: [{ rotate: '-3deg' }] },
+  emptyPhoto: {
+    aspectRatio: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.blush,
+  },
+  hanger: { width: 110, height: 74 },
+  emptyCaption: { textAlign: 'center', paddingTop: Spacing.sm },
+  emptyText: { maxWidth: 400, textAlign: 'center' },
 });

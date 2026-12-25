@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { Colors, FontFiles } from '@/constants/theme';
+import { OutfitsProvider } from '@/features/outfits/outfits-context';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -26,12 +27,12 @@ export default function RootLayout() {
   }
 
   return (
-    <>
+    <OutfitsProvider>
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.cream } }}>
         <Stack.Screen name="index" options={{ title: 'Laylah’s Closet' }} />
         <Stack.Screen name="(tabs)" />
       </Stack>
-    </>
+    </OutfitsProvider>
   );
 }
