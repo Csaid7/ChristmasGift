@@ -46,9 +46,9 @@
 
 ### 3. Match screen (test first)
 - [x] Picture picker, loading, error, empty and results states; send to Build with confirmation
-- [x] Share the selectable clothing card with Build; delete `PlaceholderScreen`
+- [x] Compact selectable row (`match-option.tsx`), built on the same `ToggleButton` as Build; delete `PlaceholderScreen`
 
 ### 4. Verify and document
 - [x] All code checks, Expo Doctor, web export, Chrome at 360, 375, 390, 430 and 1280px, keyboard, enlarged text
-- [ ] Independent review; fix the findings
+- [x] Independent review; fix the findings
 - [x] Update TASKS.md, ARCHITECTURE.md and README.md

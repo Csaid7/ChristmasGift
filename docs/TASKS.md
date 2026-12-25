@@ -34,7 +34,7 @@ Work top to bottom. Each milestone gets one plan in `docs/superpowers/plans/`, a
 - [x] Send matches to Build
 - [x] The app says plainly that the analysis is simulated
 - [x] Check at 360, 375, 390, 430 and 1280px, with a keyboard and with enlarged text
-- [ ] Independent review, with findings fixed
+- [x] Independent review, with findings fixed
 
 ## Initial Christmas release: installable iPhone web app
 Starts after milestone 4. Deployment needs approval. See "Delivery" in ARCHITECTURE.md.

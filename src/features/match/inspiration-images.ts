@@ -13,7 +13,7 @@ export const INSPIRATION_IMAGES = [
     id: 'weekend-errands',
     name: 'Weekend errands',
     description:
-      'A shop-window mannequin in a camel coat, striped sweater, blue jeans and white sneakers, carrying a brown bag.',
+      'A shop-window mannequin in a camel coat, striped turtleneck sweater, blue jeans and white sneakers, carrying a brown bag.',
     image: require('@/assets/images/inspiration/weekend-errands.svg'),
   },
   {

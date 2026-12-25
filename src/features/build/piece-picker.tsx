@@ -9,7 +9,7 @@ import { CATEGORY_LABELS } from '@/features/closet/category-picker';
 import { CategoryTile } from '@/features/closet/category-tile';
 import { ClothingCard } from '@/features/closet/clothing-card';
 import { CATEGORIES, type Category, type ClothingItem } from '@/features/closet/types';
-import { conflictingSlots, itemsInOutfit, type OutfitSlots } from '@/features/outfits/outfit';
+import { conflictHint, itemsInOutfit, type OutfitSlots } from '@/features/outfits/outfit';
 
 type PiecePickerProps = {
   slots: OutfitSlots;
@@ -24,8 +24,7 @@ export function PiecePicker({ slots, closet, onPlace, onRemove }: PiecePickerPro
   const selectedTile = useRef<ComponentRef<typeof View>>(null);
   const chosen = itemsInOutfit(slots, closet);
   const current = chosen.find(({ category }) => category === slot);
-  const conflicts = conflictingSlots(slots, slot);
-  const replaced = chosen.filter(({ category }) => conflicts.includes(category));
+  const hint = conflictHint(slots, slot, closet);
 
   return (
     <View style={styles.picker}>
@@ -69,11 +68,7 @@ export function PiecePicker({ slots, closet, onPlace, onRemove }: PiecePickerPro
         )}
       </View>
 
-      {replaced.length > 0 && (
-        <AppText style={styles.hint}>
-          {`Choosing a ${slot} will take off the ${replaced.map(({ name }) => name).join(' and ')}.`}
-        </AppText>
-      )}
+      {hint && <AppText style={styles.hint}>{hint}</AppText>}
 
       <View role="group" aria-label={CATEGORY_LABELS[slot]} style={styles.grid}>
         {closet

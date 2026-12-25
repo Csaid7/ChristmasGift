@@ -37,6 +37,19 @@ export function itemsInOutfit(slots: OutfitSlots, closet: ClothingItem[]): Cloth
   );
 }
 
+/** Says what choosing an item of this category would take off, if anything. */
+export function conflictHint(
+  slots: OutfitSlots,
+  category: Category,
+  closet: ClothingItem[]
+): string | undefined {
+  const conflicts = conflictingSlots(slots, category);
+  const names = itemsInOutfit(slots, closet)
+    .filter((item) => conflicts.includes(item.category))
+    .map(({ name }) => name);
+  return names.length > 0 ? `Choosing a ${category} will take off the ${names.join(' and ')}.` : undefined;
+}
+
 export type OutfitErrors = { items?: string; name?: string };
 
 /** What must be fixed before saving. Empty when the outfit is ready. */

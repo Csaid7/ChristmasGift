@@ -1,7 +1,7 @@
 import { SAMPLE_CLOSET } from '@/features/closet/sample-closet';
 
 import { analyzeInspiration, type InspirationAnalyzer } from '../analyzer';
-import { INSPIRATION_IMAGES } from '../inspiration-images';
+import { INSPIRATION_IMAGES, type InspirationImageId } from '../inspiration-images';
 import { matchCloset } from '../match-closet';
 import { mockAnalyzer } from '../mock-analyzer';
 
@@ -12,7 +12,44 @@ describe('analyzeInspiration', () => {
   });
 });
 
+/** What each picture shows, checked by eye against the artwork. */
+const PICTURED: Record<InspirationImageId, string[]> = {
+  'plaid-moment': [
+    'green plaid preppy blazer',
+    'white solid casual tee',
+    'green plaid preppy mini skirt',
+    'black solid preppy loafers',
+    'pink solid preppy headband',
+  ],
+  'weekend-errands': [
+    'brown solid classic coat',
+    'cream striped casual sweater',
+    'blue solid casual jeans',
+    'white solid casual sneakers',
+    'brown solid classic shoulder bag',
+  ],
+  'holiday-sparkle': [
+    'green solid party slip dress',
+    'cream solid classic coat',
+    'black solid party heels',
+    'white solid party necklace',
+  ],
+  'garden-date': [
+    'pink floral romantic sundress',
+    'blue solid casual jacket',
+    'pink solid romantic flats',
+    'cream solid romantic shoulder bag',
+  ],
+};
+
 describe('mockAnalyzer', () => {
+  it.each(INSPIRATION_IMAGES)('describes the clothes pictured in "$name"', async (image) => {
+    const pieces = await mockAnalyzer.analyze(image);
+    expect(
+      pieces.map(({ color, pattern, style, type }) => `${color} ${pattern} ${style} ${type}`)
+    ).toEqual(PICTURED[image.id]);
+  });
+
   it.each(INSPIRATION_IMAGES)('has a valid answer for "$name", the same every time', async (image) => {
     const first = await analyzeInspiration(mockAnalyzer, image);
     expect(first.length).toBeGreaterThan(0);

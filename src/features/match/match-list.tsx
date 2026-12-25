@@ -8,7 +8,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { Spacing } from '@/constants/theme';
 import { SAMPLE_CLOSET } from '@/features/closet/sample-closet';
 import type { ClothingItem } from '@/features/closet/types';
-import { itemsInOutfit, placeItem, removeItem } from '@/features/outfits/outfit';
+import { conflictHint, itemsInOutfit, placeItem, removeItem } from '@/features/outfits/outfit';
 import { useOutfits } from '@/features/outfits/outfits-context';
 import { hasUnsavedChanges } from '@/features/outfits/outfits-reducer';
 
@@ -55,7 +55,13 @@ export function MatchList({ matches }: { matches: PieceMatch[] }) {
       )}
 
       {matches.map((match, index) => (
-        <PieceResult key={index} match={match} slots={slots} onToggle={toggle} />
+        <PieceResult
+          key={index}
+          match={match}
+          slots={slots}
+          hint={conflictHint(slots, match.piece.category, SAMPLE_CLOSET)}
+          onToggle={toggle}
+        />
       ))}
 
       {canSend && (

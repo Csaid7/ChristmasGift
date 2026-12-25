@@ -7,7 +7,7 @@ import { SavedScreen } from '@/features/saved/saved-screen';
 
 import { BuildScreen } from '../build-screen';
 
-jest.mock('expo-router', () => ({ router: { navigate: jest.fn() } }));
+jest.mock('expo-router', () => ({ router: { navigate: jest.fn() }, useIsFocused: () => true }));
 
 const inBuild = () => within(screen.getByTestId('build'));
 const inSaved = () => within(screen.getByTestId('saved'));

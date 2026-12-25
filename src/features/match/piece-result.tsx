@@ -14,11 +14,13 @@ import { MatchOption } from './match-option';
 type PieceResultProps = {
   match: PieceMatch;
   slots: OutfitSlots;
+  /** What choosing one of these would take off. */
+  hint?: string;
   onToggle: (item: ClothingItem) => void;
 };
 
 /** One piece from the picture, with the clothes that come closest. */
-export function PieceResult({ match, slots, onToggle }: PieceResultProps) {
+export function PieceResult({ match, slots, hint, onToggle }: PieceResultProps) {
   const { piece, strong, alternatives } = match;
 
   const group = (label: string, items: ScoredItem[]) =>
@@ -44,6 +46,7 @@ export function PieceResult({ match, slots, onToggle }: PieceResultProps) {
         </AppText>
         <AppText variant="caption">{describe(piece)}</AppText>
       </View>
+      {hint && !isMissing(match) && <AppText>{hint}</AppText>}
       {group('Strong match', strong)}
       {group('Alternatives', alternatives)}
       {isMissing(match) && (

@@ -10,7 +10,7 @@ import type { ClothingAttributes } from '../attributes';
 import { INSPIRATION_IMAGES } from '../inspiration-images';
 import { MatchScreen } from '../match-screen';
 
-jest.mock('expo-router', () => ({ router: { navigate: jest.fn() } }));
+jest.mock('expo-router', () => ({ router: { navigate: jest.fn() }, useIsFocused: () => true }));
 
 const [first, second] = INSPIRATION_IMAGES;
 
@@ -34,6 +34,14 @@ const scarf: ClothingAttributes = {
   color: 'blue',
   pattern: 'plaid',
   style: 'casual',
+};
+
+const slipDress: ClothingAttributes = {
+  category: 'dress',
+  type: 'slip dress',
+  color: 'black',
+  pattern: 'solid',
+  style: 'party',
 };
 
 /** An analyzer whose answers arrive only when the test says so. */
@@ -96,6 +104,31 @@ describe('results', () => {
     expect(inMatch().getByText('2 pieces found: 1 strong match, 1 missing')).toBeTruthy();
     expect(inMatch().getByText('Missing')).toBeTruthy();
     expect(inMatch().getByRole('button', { name: /^Striped tee, sample/, selected: true })).toBeTruthy();
+  });
+
+  it('puts each item under the right label, marked as a sample', async () => {
+    await answer([tee, blouse, blouse, scarf]);
+    expect(
+      inMatch().getByText('4 pieces found: 1 strong match, 2 with alternatives, 1 missing')
+    ).toBeTruthy();
+
+    const strong = within(inMatch().getByLabelText('Strong match'));
+    expect(strong.getByText('Striped tee')).toBeTruthy();
+    expect(strong.queryByText('Bow blouse')).toBeNull();
+    expect(strong.getAllByText('Sample')).toHaveLength(strong.getAllByRole('button').length);
+
+    const close = inMatch().getAllByLabelText('Alternatives').map((group) => within(group));
+    expect(close.some((group) => group.queryByText('Bow blouse'))).toBe(true);
+    expect(close.some((group) => group.queryByText('Striped tee'))).toBe(false);
+  });
+
+  it('warns that a dress will replace the top', async () => {
+    await answer([tee, slipDress]);
+    const hint = 'Choosing a dress will take off the Striped tee.';
+    expect(inMatch().getByText(hint)).toBeTruthy();
+    await press(inMatch(), /^Sage slip dress, sample/);
+    expect(inMatch().queryByText(hint)).toBeNull();
+    expect(inMatch().getByText('Choosing a top will take off the Sage slip dress.')).toBeTruthy();
   });
 
   it('leaves alternatives for her to choose', async () => {

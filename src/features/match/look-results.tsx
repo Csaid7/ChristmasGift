@@ -15,11 +15,12 @@ import { useAnalysis } from './use-analysis';
 type LookResultsProps = {
   look: InspirationImage;
   analyzer: InspirationAnalyzer;
+  onRetry: () => void;
   onLeave: () => void;
 };
 
 /** One look, and what the analysis made of it. */
-export function LookResults({ look, analyzer, onLeave }: LookResultsProps) {
+export function LookResults({ look, analyzer, onRetry, onLeave }: LookResultsProps) {
   const { analysis, retry } = useAnalysis(analyzer, look);
   const matches = analysis.status === 'ready' ? matchCloset(analysis.pieces, SAMPLE_CLOSET) : [];
   const isWide = useWindowDimensions().width >= WideBreakpoint;
@@ -58,7 +59,13 @@ export function LookResults({ look, analyzer, onLeave }: LookResultsProps) {
             <AppText style={styles.centered}>
               We couldn’t read this look, so there’s nothing to show yet.
             </AppText>
-            <Button label="Try again" onPress={retry} />
+            <Button
+              label="Try again"
+              onPress={() => {
+                onRetry();
+                retry();
+              }}
+            />
           </View>
         )}
         {analysis.status === 'ready' &&

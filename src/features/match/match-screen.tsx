@@ -42,7 +42,13 @@ export function MatchScreen({ analyzer = mockAnalyzer }: { analyzer?: Inspiratio
           </AppText>
         </View>
         {look ? (
-          <LookResults look={look} analyzer={analyzer} onLeave={() => show(null)} />
+          <LookResults
+            look={look}
+            analyzer={analyzer}
+            // The retry button disappears too.
+            onRetry={() => title.current?.focus()}
+            onLeave={() => show(null)}
+          />
         ) : (
           <LookPicker looks={INSPIRATION_IMAGES} onPick={show} />
         )}
